@@ -76,14 +76,20 @@ class ItemCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: SureSpace.x3),
-          if (brand != null)
-            Text(
-              brand!.toUpperCase(),
+          // Kept even without a brand so every card in a row lines up.
+          Visibility(
+            visible: brand != null && brand!.isNotEmpty,
+            maintainSize: true,
+            maintainAnimation: true,
+            maintainState: true,
+            child: Text(
+              (brand?.isNotEmpty ?? false) ? brand!.toUpperCase() : '–',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: SureText.caption1(SureTypography.medium)
                   .copyWith(color: c.primaryInk),
             ),
+          ),
           Text(
             title,
             maxLines: 1,
