@@ -92,24 +92,41 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
     });
   }
 
+  static String _normStatus(String raw) =>
+      raw.toLowerCase().replaceAll(RegExp(r'[\s_-]+'), '');
+
   static bool _matchesBucket(
     OrderSummaryDto o,
     String bucket,
     Set<String> reviewed,
   ) {
-    final s = o.status.toLowerCase();
+    final s = _normStatus(o.status);
     return switch (bucket) {
-      'pay' => s == 'pending' || s == 'unpaid' || s == 'placed',
-      'ship' => s == 'processing' || s == 'confirmed' || s == 'packing',
+      'pay' => s == 'pending' || s == 'unpaid' || s == 'placed' || s == 'new',
+      'ship' =>
+        s == 'processing' ||
+            s == 'confirmed' ||
+            s == 'preparing' ||
+            s == 'packing' ||
+            s == 'packed' ||
+            s == 'inprogress',
       'receive' =>
         s == 'ongoing' ||
             s == 'shipped' ||
-            s == 'out_for_delivery' ||
-            s == 'ready_for_pickup',
+            s == 'intransit' ||
+            s == 'outfordelivery' ||
+            s == 'readyforpickup',
       'review' =>
-        (o.fulfilled || s == 'delivered' || s == 'completed') &&
+        (o.fulfilled ||
+                s == 'delivered' ||
+                s == 'completed' ||
+                s == 'pickedup') &&
             !reviewed.contains(o.number),
-      'returns' => s == 'returned' || s == 'refunded' || s == 'cancelled',
+      'returns' =>
+        s == 'returned' ||
+            s == 'refunded' ||
+            s == 'cancelled' ||
+            s == 'canceled',
       _ => true,
     };
   }
@@ -611,11 +628,11 @@ class _StatusCell extends StatelessWidget {
                 ),
                 boxShadow: active
                     ? [
-                        BoxShadow(color: page, spreadRadius: 2),
                         const BoxShadow(
                           color: SureBrand.darkGreen,
                           spreadRadius: 4,
                         ),
+                        BoxShadow(color: page, spreadRadius: 2),
                       ]
                     : null,
               ),
@@ -825,14 +842,23 @@ class OrderListCard extends StatelessWidget {
   final bool selected;
 
   (Color, Color) _pillColors(OrderSummaryDto o, SureColors c) {
-    final s = o.status.toLowerCase();
-    if (o.fulfilled || s == 'delivered' || s == 'completed') {
+    final s = o.status.toLowerCase().replaceAll(RegExp(r'[\s_-]+'), '');
+    if (o.fulfilled || s == 'delivered' || s == 'completed' || s == 'pickedup') {
       return (SureBrand.neon, SureBrand.darkGreen);
     }
-    if (s == 'processing' || s == 'pending' || s == 'confirmed') {
+    if (s == 'processing' ||
+        s == 'pending' ||
+        s == 'confirmed' ||
+        s == 'preparing' ||
+        s == 'packing' ||
+        s == 'packed') {
       return (const Color(0xFFFFF3D8), const Color(0xFFBA7800));
     }
-    if (s == 'ongoing' || s == 'shipped' || s == 'out_for_delivery') {
+    if (s == 'ongoing' ||
+        s == 'shipped' ||
+        s == 'intransit' ||
+        s == 'outfordelivery' ||
+        s == 'readyforpickup') {
       return (SureBrand.darkGreen, SureBrand.neon);
     }
     return (c.neutralFaded, c.inkFaded);
