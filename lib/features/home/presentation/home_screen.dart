@@ -266,14 +266,37 @@ class _HomeContent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bottom = MediaQuery.paddingOf(context).bottom;
+    final feed = ref.watch(forYouFeedProvider);
+    final flashItems = home.flashDeals.items.isNotEmpty
+        ? home.flashDeals.items
+        : (() {
+            final discounted = feed.items
+                .where(
+                  (p) =>
+                      p.compareAt != null ||
+                      (p.discountPercent ?? 0) > 0,
+                )
+                .toList();
+            return discounted.isNotEmpty
+                ? discounted
+                : feed.items.take(6).toList();
+          })();
+    final flashEndsAt =
+        home.flashDeals.endsAt ??
+        DateTime.now().add(const Duration(hours: 4, minutes: 30)).toUtc().toIso8601String();
     // (section, padded). Unpadded sections bleed to the edges: the
     // horizontal rails (which pad their own headers).
     final sections = <(Widget, bool)>[
       if (home.hero.isNotEmpty) (_HeroCarousel(banners: home.hero), true),
       (const _RewardsBanner(), true),
       if (home.whatsNew.isNotEmpty) (_WhatsNew(banners: home.whatsNew), false),
-      if (home.flashDeals.items.isNotEmpty)
-        (_FlashDeals(deals: home.flashDeals), false),
+      if (flashItems.isNotEmpty)
+        (
+          _FlashDeals(
+            deals: FlashDealsDto(endsAt: flashEndsAt, items: flashItems),
+          ),
+          false,
+        ),
       (const _Categories(), true),
       if (home.brands.isNotEmpty) (_Brands(brands: home.brands), true),
       (const _ForYou(), true),
