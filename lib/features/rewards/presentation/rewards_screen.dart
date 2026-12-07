@@ -154,16 +154,24 @@ class _PointsHero extends ConsumerWidget {
 
   final RewardsHomeDto home;
 
-  static const _giftSvg =
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
-      '<path d="M50 30 C40 14 22 14 26 24 C29 31 42 31 50 30 Z" fill="none" stroke="#A0F04B" stroke-width="6" stroke-linejoin="round"/>'
-      '<path d="M50 30 C60 14 78 14 74 24 C71 31 58 31 50 30 Z" fill="none" stroke="#A0F04B" stroke-width="6" stroke-linejoin="round"/>'
-      '<rect x="20" y="47" width="60" height="43" rx="5" fill="#CDB8F5"/>'
-      '<rect x="20" y="47" width="60" height="43" rx="5" fill="#000" fill-opacity="0.14"/>'
-      '<rect x="13" y="31" width="74" height="18" rx="5" fill="#CDB8F5"/>'
-      '<rect x="44" y="31" width="12" height="59" fill="#A0F04B"/>'
-      '<circle cx="50" cy="30" r="5" fill="#A0F04B"/>'
-      '</svg>';
+  static String _giftSvgForTier(String tier) {
+    final (box, ribbon) = switch (tier.toLowerCase()) {
+      'exclusive' => ('#CDB8F5', '#A0F04B'),
+      'vsp' => ('#F2C35B', '#A0F04B'),
+      'vvsp' => ('#E6EAF0', '#A0F04B'),
+      'xsp' => ('#A0F04B', '#FFFFFF'),
+      _ => ('#C9D2DE', '#A0F04B'),
+    };
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
+        '<path d="M50 30 C40 14 22 14 26 24 C29 31 42 31 50 30 Z" fill="none" stroke="$ribbon" stroke-width="6" stroke-linejoin="round"/>'
+        '<path d="M50 30 C60 14 78 14 74 24 C71 31 58 31 50 30 Z" fill="none" stroke="$ribbon" stroke-width="6" stroke-linejoin="round"/>'
+        '<rect x="20" y="47" width="60" height="43" rx="5" fill="$box"/>'
+        '<rect x="20" y="47" width="60" height="43" rx="5" fill="#000" fill-opacity="0.14"/>'
+        '<rect x="13" y="31" width="74" height="18" rx="5" fill="$box"/>'
+        '<rect x="44" y="31" width="12" height="59" fill="$ribbon"/>'
+        '<circle cx="50" cy="30" r="5" fill="$ribbon"/>'
+        '</svg>';
+  }
 
   static String _shortScore(int score) {
     if (score >= 1000000) return '${(score / 1000000).toStringAsFixed(1)}M';
@@ -415,7 +423,11 @@ class _PointsHero extends ConsumerWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        SvgPicture.string(_giftSvg, width: 64, height: 56),
+                        SvgPicture.string(
+                          _giftSvgForTier(summary?.tier ?? member?.tier ?? ''),
+                          width: 64,
+                          height: 56,
+                        ),
                         const SizedBox(height: 8),
                         Text(
                           'Redeem your points now!',

@@ -306,25 +306,6 @@ class _ContactCard extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: SureSpace.x2),
-          Semantics(
-            button: true,
-            label: 'Call Sure Support',
-            excludeSemantics: true,
-            child: PressScale(
-              onTap: () => callPhone(context, phone),
-              child: Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: c.raised,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: c.boxBorderFaded),
-                ),
-                child: Icon(LucideIcons.phone, size: 18, color: c.primaryInk),
-              ),
-            ),
-          ),
         ],
       ),
     );

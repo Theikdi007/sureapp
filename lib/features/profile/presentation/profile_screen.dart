@@ -542,11 +542,9 @@ class _SettingsList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final prefs = ref.watch(preferencesProvider).value;
-    final payments = ref.watch(paymentMethodsProvider).value;
     final visits = ref.watch(homeSetupBookingsProvider).value;
     final repairs = ref.watch(repairListProvider).value;
 
-    final defaultPay = payments?.where((p) => p.isDefault).firstOrNull;
     final upcoming = visits?.where((b) => b.isScheduled).length ?? 0;
     final activeRepairs = repairs?.where((r) => r.active).length ?? 0;
     final services = [
@@ -670,12 +668,6 @@ class _SettingsList extends ConsumerWidget {
                 onTap: () => context.push(AppRoutes.cart),
               ),
               ListRow(
-                icon: LucideIcons.heart,
-                title: 'Wishlist',
-                subtitle: 'Products you saved',
-                onTap: () => context.push(AppRoutes.wishlist),
-              ),
-              ListRow(
                 icon: LucideIcons.calendarCheck,
                 title: 'Scheduled Home Services',
                 subtitle: services.isEmpty
@@ -685,14 +677,6 @@ class _SettingsList extends ConsumerWidget {
                   ref.read(requestedOrdersTabProvider.notifier).request('setup');
                   context.go(AppRoutes.orders);
                 },
-              ),
-              ListRow(
-                icon: LucideIcons.creditCard,
-                title: 'Payment',
-                subtitle: defaultPay == null
-                    ? 'Choose how you like to pay'
-                    : '${defaultPay.title} is your default',
-                onTap: () => context.push(AppRoutes.paymentMethods),
               ),
               ListRow(
                 icon: LucideIcons.bell,
