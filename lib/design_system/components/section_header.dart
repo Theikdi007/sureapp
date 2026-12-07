@@ -88,6 +88,7 @@ class SureLink extends StatelessWidget {
     button: true,
     child: InkWell(
       onTap: onTap,
+      highlightColor: Colors.transparent,
       borderRadius: SureRadius.all(SureRadius.small),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 2),
@@ -142,6 +143,46 @@ class _PressScaleState extends State<PressScale> {
         duration: const Duration(milliseconds: 90),
         child: widget.child,
       ),
+    ),
+  );
+}
+
+/// Shrinks an existing tappable (an [InkWell], a glass control) while a
+/// finger is on it, like the prototype's `style-active` scale. Unlike
+/// [PressScale] it only listens to the pointer, so it doesn't compete with
+/// the child's own tap handling.
+class PressShrink extends StatefulWidget {
+  const PressShrink({
+    super.key,
+    required this.child,
+    this.scale = 0.96,
+    this.enabled = true,
+  });
+
+  final Widget child;
+  final double scale;
+  final bool enabled;
+
+  @override
+  State<PressShrink> createState() => _PressShrinkState();
+}
+
+class _PressShrinkState extends State<PressShrink> {
+  bool _down = false;
+
+  void _set(bool v) {
+    if (v != _down) setState(() => _down = v);
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (_) => _set(widget.enabled),
+    onPointerUp: (_) => _set(false),
+    onPointerCancel: (_) => _set(false),
+    child: AnimatedScale(
+      scale: _down ? widget.scale : 1,
+      duration: const Duration(milliseconds: 90),
+      child: widget.child,
     ),
   );
 }

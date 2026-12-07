@@ -44,7 +44,7 @@ final class HomeDataProvider
   }
 }
 
-String _$homeDataHash() => r'c76242570e11ab08d3f8085618cce316210038de';
+String _$homeDataHash() => r'5e0259372507d26727cde24c7263e3ca8aead57f';
 
 /// "For You": first page from `home.forYou`, then `products/feed` pages
 /// as the user scrolls.

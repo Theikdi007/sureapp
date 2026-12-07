@@ -16,15 +16,33 @@ import '../../../design_system/components/sure_dialog.dart';
 import '../../../design_system/components/sure_toast.dart';
 import '../../../design_system/components/sure_image.dart';
 import '../../../design_system/theme/app_theme.dart';
+import '../../../design_system/tokens/sure_colors.dart';
 import '../../../design_system/tokens/sure_metrics.dart';
 import '../../../design_system/tokens/sure_typography.dart';
 import '../data/order_dtos.dart';
 import '../data/orders_repository.dart';
 import '../../../design_system/adaptive/two_pane.dart';
+import '../../cart/presentation/location_sheet.dart'
+    show deliveryAddressProvider;
 import '../../support/presentation/split_page.dart' show useSplitLayout;
+import '../../profile/presentation/profile_providers.dart'
+    show currentMemberIdProvider;
 import 'order_detail_screen.dart' show OrderDetailScreen;
 
 part 'orders_screen.g.dart';
+
+/// Order numbers reviewed in this session so "To Review" updates immediately.
+class ReviewedOrdersNotifier extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => const {};
+
+  void markReviewed(String key) => state = {...state, key};
+}
+
+final reviewedOrdersProvider =
+    NotifierProvider<ReviewedOrdersNotifier, Set<String>>(
+      ReviewedOrdersNotifier.new,
+    );
 
 @riverpod
 Future<List<OrderSummaryDto>> orderList(Ref ref, OrderTab tab) async =>
@@ -39,7 +57,10 @@ Future<List<HomeSetupBookingDto>> homeSetupBookings(Ref ref) =>
 @Riverpod(keepAlive: true)
 class RequestedOrdersTab extends _$RequestedOrdersTab {
   @override
-  String? build() => null;
+  String? build() {
+    ref.watch(currentMemberIdProvider);
+    return null;
+  }
 
   void request(String tab) => state = tab;
 
@@ -71,12 +92,27 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
     });
   }
 
-  static const _tabs = [
-    ('all', 'All'),
-    ('unfulfilled', 'Unfulfilled'),
-    ('fulfilled', 'Fulfilled'),
-    ('setup', 'Home Setup'),
-  ];
+  static bool _matchesBucket(
+    OrderSummaryDto o,
+    String bucket,
+    Set<String> reviewed,
+  ) {
+    final s = o.status.toLowerCase();
+    return switch (bucket) {
+      'pay' => s == 'pending' || s == 'unpaid' || s == 'placed',
+      'ship' => s == 'processing' || s == 'confirmed' || s == 'packing',
+      'receive' =>
+        s == 'ongoing' ||
+            s == 'shipped' ||
+            s == 'out_for_delivery' ||
+            s == 'ready_for_pickup',
+      'review' =>
+        (o.fulfilled || s == 'delivered' || s == 'completed') &&
+            !reviewed.contains(o.number),
+      'returns' => s == 'returned' || s == 'refunded' || s == 'cancelled',
+      _ => true,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -86,38 +122,79 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
       ref.read(requestedOrdersTabProvider.notifier).clear();
     });
     final setup = _tab == 'setup';
-    final orderTab = OrderTab.values.firstWhere(
-      (t) => t.name == _tab,
-      orElse: () => OrderTab.all,
-    );
+    final review = _tab == 'review';
+    final allOrders = ref.watch(orderListProvider(OrderTab.all));
+    final reviewed = ref.watch(reviewedOrdersProvider);
+    final ordersVal = allOrders.value ?? const <OrderSummaryDto>[];
+
+    final counts = <String, int>{
+      for (final id in const ['pay', 'ship', 'receive', 'review', 'returns'])
+        id: ordersVal.where((o) => _matchesBucket(o, id, reviewed)).length,
+    };
+
     Widget page() => PageScaffold(
       title: 'Orders',
       headerGap: 16,
       showBack: false,
+      actions: [
+        SureButton(
+          label: 'View all orders',
+          size: SureButtonSize.small,
+          variant: SureButtonVariant.outline,
+          startIcon: LucideIcons.list,
+          fullWidth: false,
+          onPressed: () => setState(() => _tab = 'all'),
+        ),
+      ],
       onRefresh: () async {
         if (setup) {
           ref.invalidate(homeSetupBookingsProvider);
           await ref.read(homeSetupBookingsProvider.future);
         } else {
-          ref.invalidate(orderListProvider(orderTab));
-          await ref.read(orderListProvider(orderTab).future);
+          ref.invalidate(orderListProvider(OrderTab.all));
+          await ref.read(orderListProvider(OrderTab.all).future);
         }
       },
       slivers: [
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
           sliver: SliverToBoxAdapter(
-            child: _OrderTabs(
-              tabs: _tabs,
-              value: _tab,
-              onChanged: (t) => setState(() => _tab = t),
+            child: _OrderStatusStrip(
+              selected: _tab,
+              counts: counts,
+              onToggle: (id) =>
+                  setState(() => _tab = _tab == id ? 'all' : id),
             ),
           ),
         ),
-        if (setup)
-          ..._bookingSlivers(ref.watch(homeSetupBookingsProvider))
+        if (setup) ...[
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+            sliver: SliverToBoxAdapter(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Home Setup Visits',
+                    style: SureTypography.style(
+                      size: 15,
+                      weight: SureTypography.bold,
+                      color: context.colors.ink,
+                    ),
+                  ),
+                  SureLink(
+                    'Show all orders',
+                    onTap: () => setState(() => _tab = 'all'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          ..._bookingSlivers(ref.watch(homeSetupBookingsProvider)),
+        ] else if (review)
+          ..._reviewSlivers(allOrders, reviewed)
         else
-          ..._orderSlivers(ref.watch(orderListProvider(orderTab)), orderTab),
+          ..._orderSlivers(allOrders, reviewed),
       ],
     );
     // Medium/expanded widths (and a book-posture fold): the order opens
@@ -154,27 +231,224 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
 
   List<Widget> _orderSlivers(
     AsyncValue<List<OrderSummaryDto>> v,
-    OrderTab tab,
+    Set<String> reviewed,
   ) => _async(
     v,
-    () => ref.invalidate(orderListProvider(tab)),
-    (list) => list.isEmpty
-        ? const EmptyState(
-            icon: LucideIcons.package,
-            title: 'No orders here',
-            description: 'Orders you place will show up in this list',
-          )
-        : null,
-    (list) => SliverList.separated(
-      itemCount: list.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 16),
-      itemBuilder: (context, i) => OrderListCard(
-        order: list[i],
-        selected: _split && list[i].number == _selected,
-        onTap: _split ? () => setState(() => _selected = list[i].number) : null,
-      ),
-    ),
+    () => ref.invalidate(orderListProvider(OrderTab.all)),
+    (list) {
+      final filtered = _tab == 'all'
+          ? list
+          : list.where((o) => _matchesBucket(o, _tab, reviewed)).toList();
+      return filtered.isEmpty
+          ? const EmptyState(
+              icon: LucideIcons.package,
+              title: 'No orders here',
+              description: 'Orders you place will show up in this list',
+            )
+          : null;
+    },
+    (list) {
+      final filtered = _tab == 'all'
+          ? list
+          : list.where((o) => _matchesBucket(o, _tab, reviewed)).toList();
+      return SliverList.separated(
+        itemCount: filtered.length,
+        separatorBuilder: (_, _) => const SizedBox(height: 10),
+        itemBuilder: (context, i) => OrderListCard(
+          order: filtered[i],
+          selected: _split && filtered[i].number == _selected,
+          onTap: _split
+              ? () => setState(() => _selected = filtered[i].number)
+              : null,
+        ),
+      );
+    },
   );
+
+  List<Widget> _reviewSlivers(
+    AsyncValue<List<OrderSummaryDto>> v,
+    Set<String> reviewed,
+  ) {
+    final c = context.colors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final deliverTo = ref.watch(deliveryAddressProvider)?.shortLabel ?? 'Yangon';
+    final items = (v.value ?? const <OrderSummaryDto>[])
+        .where((o) => _matchesBucket(o, 'review', reviewed))
+        .toList();
+    return [
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        sliver: SliverList.list(
+          children: [
+            Container(
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                borderRadius: SureRadius.all(SureRadius.larger),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: dark
+                      ? [const Color(0xFF192B22), const Color(0xFF13221B)]
+                      : const [Color(0xFFF4FDE8), Color(0xFFE2F8C8)],
+                ),
+              ),
+              child: Stack(
+                children: [
+                  Positioned(
+                    top: -14,
+                    right: -14,
+                    child: Transform.rotate(
+                      angle: 18 * 3.1415926535 / 180,
+                      child: Container(
+                        width: 96,
+                        height: 96,
+                        decoration: BoxDecoration(
+                          borderRadius: SureRadius.all(30),
+                          color: SureBrand.neon.withValues(
+                            alpha: dark ? 0.18 : 0.45,
+                          ),
+                        ),
+                        child: Icon(
+                          LucideIcons.star,
+                          size: 40,
+                          color: dark ? SureBrand.neon : SureBrand.darkGreen,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: dark ? c.raised : Colors.white,
+                            borderRadius: SureRadius.all(SureRadius.pill),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                LucideIcons.mapPin,
+                                size: 12,
+                                color: dark
+                                    ? SureBrand.neon
+                                    : SureBrand.darkGreen,
+                              ),
+                              const SizedBox(width: 5),
+                              Text(
+                                'Delivered to $deliverTo',
+                                style: SureTypography.style(
+                                  size: 11,
+                                  weight: SureTypography.medium,
+                                  color: dark
+                                      ? SureBrand.neon
+                                      : SureBrand.darkGreen,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'Rate your recent buys',
+                          style: SureTypography.style(
+                            size: 22,
+                            height: 28 / 22,
+                            weight: SureTypography.bold,
+                            color: dark ? Colors.white : SureBrand.darkGreen,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Tell others what you think and earn bonus points.',
+                          style: SureTypography.style(
+                            size: 13,
+                            color: dark
+                                ? Colors.white.withValues(alpha: 0.72)
+                                : SureBrand.darkGreen.withValues(alpha: 0.7),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Waiting for your review',
+                        style: SureTypography.style(
+                          size: 15,
+                          weight: SureTypography.bold,
+                          color: c.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${items.length} ${items.length == 1 ? 'item' : 'items'} delivered · earn points for each review',
+                        style: SureTypography.style(
+                          size: 13,
+                          color: c.inkFaded,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                PressScale(
+                  scale: 0.95,
+                  semanticLabel: 'Review history',
+                  onTap: () => SureToast.show(
+                    context,
+                    'Review history: you\'ve reviewed ${reviewed.length} items this session',
+                    icon: LucideIcons.history,
+                  ),
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: c.raised,
+                      borderRadius: SureRadius.all(SureRadius.medium),
+                      border: Border.all(color: c.boxBorder),
+                    ),
+                    child: Icon(
+                      LucideIcons.history,
+                      size: 20,
+                      color: c.primaryInk,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            if (items.isEmpty)
+              const EmptyState(
+                icon: LucideIcons.package,
+                title: 'All caught up',
+                description: "You've reviewed everything you bought. Thanks!",
+              )
+            else
+              for (var i = 0; i < items.length; i++) ...[
+                if (i > 0) const SizedBox(height: 10),
+                _ReviewItemCard(order: items[i]),
+              ],
+          ],
+        ),
+      ),
+    ];
+  }
 
   List<Widget> _bookingSlivers(AsyncValue<List<HomeSetupBookingDto>> v) =>
       _async(
@@ -246,60 +520,43 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
   }
 }
 
-/// Prototype order tabs: pills sized to their labels (`Tabs` medium),
-/// selected neon-faded with primary-ink 750.
-class _OrderTabs extends StatelessWidget {
-  const _OrderTabs({
-    required this.tabs,
-    required this.value,
-    required this.onChanged,
+/// 5-column order status icon strip from `Sure App Final.html` (`msItems`).
+class _OrderStatusStrip extends StatelessWidget {
+  const _OrderStatusStrip({
+    required this.selected,
+    required this.counts,
+    required this.onToggle,
   });
 
-  final List<(String, String)> tabs;
-  final String value;
-  final ValueChanged<String> onChanged;
+  final String selected;
+  final Map<String, int> counts;
+  final ValueChanged<String> onToggle;
+
+  static const _items = [
+    ('pay', 'To Confirm', LucideIcons.clipboardCheck),
+    ('ship', 'To Ship', LucideIcons.package),
+    ('receive', 'To Receive', LucideIcons.truck),
+    ('review', 'To Review', LucideIcons.messageSquareText),
+    ('returns', 'Returns', LucideIcons.undo2),
+  ];
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (var i = 0; i < tabs.length; i++) ...[
-          if (i > 0) const SizedBox(width: 6),
-          _maybeFlex(
-            last: i == tabs.length - 1,
-            child: Semantics(
-              selected: tabs[i].$1 == value,
-              button: true,
-              child: GestureDetector(
-                onTap: () => onChanged(tabs[i].$1),
-                child: AnimatedContainer(
-                  duration: SureMotion.fast,
-                  constraints: const BoxConstraints(minHeight: 36),
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: tabs[i].$1 == value
-                        ? c.primaryFaded
-                        : Colors.transparent,
-                    borderRadius: SureRadius.all(SureRadius.pill),
-                  ),
-                  child: Text(
-                    tabs[i].$2,
-                    textAlign: TextAlign.center,
-                    style:
-                        SureText.body3(
-                          tabs[i].$1 == value
-                              ? SureTypography.bold
-                              : SureTypography.medium,
-                        ).copyWith(
-                          color: tabs[i].$1 == value
-                              ? c.primaryInk
-                              : c.inkFaded,
-                        ),
-                  ),
-                ),
-              ),
+        for (var i = 0; i < _items.length; i++) ...[
+          if (i > 0) const SizedBox(width: 4),
+          Expanded(
+            child: _StatusCell(
+              label: _items[i].$2,
+              icon: _items[i].$3,
+              count: counts[_items[i].$1] ?? 0,
+              active: selected == _items[i].$1,
+              ink: c.ink,
+              page: c.page,
+              onTap: () => onToggle(_items[i].$1),
             ),
           ),
         ],
@@ -308,14 +565,249 @@ class _OrderTabs extends StatelessWidget {
   }
 }
 
-/// Labels keep their width (prototype); only the last one may wrap.
-Widget _maybeFlex({required bool last, required Widget child}) =>
-    last ? Flexible(child: child) : child;
+class _StatusCell extends StatelessWidget {
+  const _StatusCell({
+    required this.label,
+    required this.icon,
+    required this.count,
+    required this.active,
+    required this.ink,
+    required this.page,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final int count;
+  final bool active;
+  final Color ink;
+  final Color page;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => PressScale(
+    scale: 0.95,
+    semanticLabel: count > 0 ? '$label, $count' : label,
+    onTap: onTap,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                borderRadius: SureRadius.all(14),
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFFC8F882),
+                    Color(0xFFA0F04B),
+                    Color(0xFF73D755),
+                  ],
+                ),
+                boxShadow: active
+                    ? [
+                        BoxShadow(color: page, spreadRadius: 2),
+                        const BoxShadow(
+                          color: SureBrand.darkGreen,
+                          spreadRadius: 4,
+                        ),
+                      ]
+                    : null,
+              ),
+              child: Icon(icon, size: 22, color: SureBrand.darkGreen),
+            ),
+            if (count > 0)
+              Positioned(
+                top: -5,
+                right: -5,
+                child: Container(
+                  constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                  padding: const EdgeInsets.symmetric(horizontal: 5),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: SureBrand.darkGreen,
+                    borderRadius: SureRadius.all(SureRadius.pill),
+                    border: Border.all(color: page, width: 2),
+                  ),
+                  child: Text(
+                    count > 99 ? '99+' : '$count',
+                    style: SureTypography.style(
+                      size: 10,
+                      weight: SureTypography.bold,
+                      height: 1,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          style: SureTypography.style(
+            size: 11.5,
+            height: 14 / 11.5,
+            weight: active ? SureTypography.bold : SureTypography.medium,
+            color: ink,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _ReviewItemCard extends StatelessWidget {
+  const _ReviewItemCard({required this.order});
+
+  final OrderSummaryDto order;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return PressScale(
+      scale: 0.985,
+      semanticLabel: 'Review ${order.title}',
+      onTap: () => context.push(
+        AppRoutes.writeReview,
+        extra: {
+          'orderNumber': order.number,
+          'title': order.title,
+          'imageUrl': order.imageUrl,
+          'meta': order.meta.isNotEmpty ? order.meta : order.placedAt,
+        },
+      ),
+      child: Container(
+        decoration: BoxDecoration(
+          color: dark ? c.primaryFaded : const Color(0xFFF7FDEF),
+          borderRadius: SureRadius.all(SureRadius.large),
+          border: Border.all(
+            color: const Color(0xFF73D755).withValues(alpha: 0.28),
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 68,
+              height: 68,
+              margin: const EdgeInsets.fromLTRB(8, 8, 0, 8),
+              padding: const EdgeInsets.all(2.8),
+              decoration: BoxDecoration(
+                borderRadius: SureRadius.all(SureRadius.large),
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFFC8F882),
+                    Color(0xFFA0F04B),
+                    Color(0xFF73D755),
+                  ],
+                ),
+              ),
+              child: ClipRRect(
+                borderRadius: SureRadius.all(13),
+                child: ColoredBox(
+                  color: Colors.white,
+                  child: SureImage(order.imageUrl),
+                ),
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 11.2,
+                  vertical: 9.6,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            order.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: SureTypography.style(
+                              size: 14.4,
+                              weight: SureTypography.bold,
+                              color: c.ink,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            '#${order.number}${order.meta.isNotEmpty ? ' · ${order.meta}' : ''}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: SureText.caption1().copyWith(
+                              color: c.inkFaded,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              Icon(
+                                LucideIcons.coins,
+                                size: 14,
+                                color: c.primaryInk,
+                              ),
+                              const SizedBox(width: 5),
+                              Text(
+                                'Earn 50 pts',
+                                style: SureTypography.style(
+                                  size: 12,
+                                  weight: FontWeight.w600,
+                                  color: c.primaryInk,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: SureBrand.darkGreen,
+                        borderRadius: SureRadius.all(SureRadius.pill),
+                      ),
+                      child: Text(
+                        'Review',
+                        style: SureTypography.style(
+                          size: 12,
+                          weight: SureTypography.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 /// Short badge text: the API's label up to its " — " explanation.
 String shortStatus(String label) => label.split(' — ').first;
 
-/// Design system `OrderListCard`.
+/// Design system `OrderListCard` updated to match `Sure App Final.html`
+/// (neon gradient thumbnail frame, compact padding, pill status badge).
 class OrderListCard extends StatelessWidget {
   const OrderListCard({
     super.key,
@@ -332,94 +824,165 @@ class OrderListCard extends StatelessWidget {
   /// Highlighted as the order open in the detail pane.
   final bool selected;
 
+  (Color, Color) _pillColors(OrderSummaryDto o, SureColors c) {
+    final s = o.status.toLowerCase();
+    if (o.fulfilled || s == 'delivered' || s == 'completed') {
+      return (SureBrand.neon, SureBrand.darkGreen);
+    }
+    if (s == 'processing' || s == 'pending' || s == 'confirmed') {
+      return (const Color(0xFFFFF3D8), const Color(0xFFBA7800));
+    }
+    if (s == 'ongoing' || s == 'shipped' || s == 'out_for_delivery') {
+      return (SureBrand.darkGreen, SureBrand.neon);
+    }
+    return (c.neutralFaded, c.inkFaded);
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final o = order;
     final caption = SureText.caption1().copyWith(color: c.inkFaded);
+    final (stBg, stFg) = _pillColors(o, c);
     return PressScale(
-      scale: 0.98,
+      scale: 0.985,
       semanticLabel: '${o.title}, ${o.statusLabel}, order ${o.number}',
       onTap: onTap ?? () => context.push(AppRoutes.order(o.number)),
       child: Container(
-        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: selected ? c.primaryFaded : c.raised,
           borderRadius: SureRadius.all(SureRadius.large),
           border: Border.all(
-            color: selected ? c.primaryFadedBorder : c.borderFaded,
+            color: selected ? c.primaryFadedBorder : c.boxBorderFaded,
           ),
         ),
         child: Row(
           children: [
-            ClipRRect(
-              borderRadius: SureRadius.all(SureRadius.medium),
-              child: SizedBox.square(
-                dimension: 56,
+            Container(
+              width: 68,
+              height: 68,
+              margin: const EdgeInsets.fromLTRB(8, 8, 0, 8),
+              padding: const EdgeInsets.all(2.8),
+              decoration: BoxDecoration(
+                borderRadius: SureRadius.all(SureRadius.large),
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFFC8F882),
+                    Color(0xFFA0F04B),
+                    Color(0xFF73D755),
+                  ],
+                ),
+              ),
+              child: ClipRRect(
+                borderRadius: SureRadius.all(13),
                 child: ColoredBox(
-                  color: c.keypad,
+                  color: Colors.white,
                   child: SureImage(o.imageUrl),
                 ),
               ),
             ),
-            const SizedBox(width: 14),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          o.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: SureText.body2(SureTypography.medium)
-                              .copyWith(color: c.ink),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      StatusBadge(
-                        label: shortStatus(o.statusLabel),
-                        color: o.statusColor,
-                      ),
-                    ],
-                  ),
-                  if (o.express)
-                    Text.rich(
-                      TextSpan(
-                        style: caption,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 11.2,
+                  vertical: 9.6,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          WidgetSpan(
-                            alignment: PlaceholderAlignment.middle,
-                            child: Icon(
-                              LucideIcons.zap,
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  o.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: SureTypography.style(
+                                    size: 14.4,
+                                    weight: SureTypography.bold,
+                                    color: c.ink,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: stBg,
+                                  borderRadius: SureRadius.all(SureRadius.pill),
+                                ),
+                                child: Text(
+                                  shortStatus(o.statusLabel),
+                                  style: SureTypography.style(
+                                    size: 10.5,
+                                    weight: SureTypography.bold,
+                                    color: stFg,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 3),
+                          if (o.express)
+                            Text.rich(
+                              TextSpan(
+                                style: caption,
+                                children: [
+                                  WidgetSpan(
+                                    alignment: PlaceholderAlignment.middle,
+                                    child: Icon(
+                                      LucideIcons.zap,
+                                      size: 12,
+                                      color: c.primaryInk,
+                                    ),
+                                  ),
+                                  TextSpan(
+                                    text: ' 3-Hr Express',
+                                    style: caption.copyWith(
+                                      fontWeight: SureTypography.bold,
+                                      color: c.primaryInk,
+                                    ),
+                                  ),
+                                  if (o.meta.isNotEmpty)
+                                    TextSpan(text: ' · ${o.meta}'),
+                                ],
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            )
+                          else if (o.meta.isNotEmpty)
+                            Text(
+                              o.meta,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: caption,
+                            ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '#${o.number}',
+                            style: SureTypography.style(
                               size: 12,
+                              weight: FontWeight.w600,
                               color: c.primaryInk,
                             ),
                           ),
-                          TextSpan(
-                            text: ' 3-Hr Express',
-                            style: caption.copyWith(
-                              fontWeight: SureTypography.bold,
-                              color: c.primaryInk,
-                            ),
-                          ),
-                          if (o.meta.isNotEmpty) TextSpan(text: ' · ${o.meta}'),
                         ],
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    )
-                  else if (o.meta.isNotEmpty)
-                    Text(o.meta, style: caption),
-                  Text('#${o.number}', style: caption),
-                ],
+                    ),
+                    const SizedBox(width: 8),
+                    Icon(LucideIcons.chevronRight, size: 16, color: c.inkFaded),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(width: 8),
-            Icon(LucideIcons.chevronRight, size: 18, color: c.inkFaded),
           ],
         ),
       ),

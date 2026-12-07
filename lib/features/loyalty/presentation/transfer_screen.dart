@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../auth/presentation/pin_confirm.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/interceptors.dart';
 import '../../../design_system/components/page_scaffold.dart';
@@ -207,6 +208,18 @@ class _ConfirmTransferState extends ConsumerState<_ConfirmTransfer> {
   }
 
   Future<void> _send() async {
+    if (_sending) return;
+    final p = widget.preview;
+    final ok = await confirmWithPin(
+      context,
+      title: 'Confirm with your PIN',
+      message:
+          'Send ${fmtPoints(p.amount)} points to ${p.recipientName} '
+          '(${p.recipientPhoneDisplay}). You will have '
+          '${fmtPoints(p.balanceAfter)} points left.',
+      confirmLabel: 'Send points',
+    );
+    if (!ok || !mounted) return;
     setState(() => _sending = true);
     try {
       final note = _note.text.trim();

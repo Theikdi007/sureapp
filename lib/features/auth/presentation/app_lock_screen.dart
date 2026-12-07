@@ -178,7 +178,7 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
                           child: Text(
                             _failed
                                 ? "That didn't work. Try again, or sign in "
-                                      'with your password.'
+                                      'with your PIN.'
                                 : "No password needed — App Lock verifies "
                                       "it's you",
                             textAlign: TextAlign.center,
@@ -197,7 +197,7 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
               SureButton(label: 'Unlock', onPressed: _unlock),
               const SizedBox(height: SureSpace.x2),
               SureButton(
-                label: 'Sign in with password',
+                label: 'Sign in with PIN',
                 variant: SureButtonVariant.ghost,
                 loading: _signingOut,
                 onPressed: _usePassword,

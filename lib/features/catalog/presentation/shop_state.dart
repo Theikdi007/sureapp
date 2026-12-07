@@ -5,6 +5,7 @@ import '../../cart/data/cart_repository.dart';
 import '../../cart/data/checkout_dtos.dart';
 import '../../home/data/home_dtos.dart';
 import '../../notifications/data/notifications_repository.dart';
+import '../../profile/presentation/profile_providers.dart';
 import '../data/catalog_dtos.dart';
 import '../data/wishlist_repository.dart';
 
@@ -16,7 +17,12 @@ part 'shop_state.g.dart';
 @Riverpod(keepAlive: true)
 class ShopCounts extends _$ShopCounts {
   @override
-  HomeCountsDto build() => const HomeCountsDto();
+  HomeCountsDto build() {
+    // Every member-owned provider below starts over when someone else
+    // signs in (or the member signs out).
+    ref.watch(currentMemberIdProvider);
+    return const HomeCountsDto();
+  }
 
   void seed(HomeCountsDto counts) => state = counts;
 
@@ -27,6 +33,8 @@ class ShopCounts extends _$ShopCounts {
   );
 
   Future<void> refreshUnread() async {
+    // Guests have no bell (and the call would be a 401).
+    if (ref.read(currentMemberIdProvider) == null) return;
     try {
       final c = await ref.read(notificationsRepositoryProvider).unreadCount();
       state = state.copyWith(unreadNotifications: c.total);
@@ -41,7 +49,10 @@ class ShopCounts extends _$ShopCounts {
 @Riverpod(keepAlive: true)
 class WishedProducts extends _$WishedProducts {
   @override
-  Map<String, bool> build() => const {};
+  Map<String, bool> build() {
+    ref.watch(currentMemberIdProvider);
+    return const {};
+  }
 
   bool isWished(ProductCardDto p) => state[p.id] ?? p.wished;
 
@@ -67,6 +78,7 @@ class WishedProducts extends _$WishedProducts {
 class Bag extends _$Bag {
   @override
   Future<CartDto> build() async {
+    if (memberSignedOut(ref)) return waitForSignIn();
     final cart = await ref.read(cartRepositoryProvider).cart();
     ref.read(shopCountsProvider.notifier).setBag(cart.itemCount);
     return cart;
@@ -101,7 +113,10 @@ class Bag extends _$Bag {
 @Riverpod(keepAlive: true)
 class BagActions extends _$BagActions {
   @override
-  Set<String> build() => const {};
+  Set<String> build() {
+    ref.watch(currentMemberIdProvider);
+    return const {};
+  }
 
   /// One Idempotency-Key per tap.
   Future<void> add(ProductCardDto p) async {

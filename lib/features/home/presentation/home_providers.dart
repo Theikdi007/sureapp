@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../shared/models/money.dart';
 import '../../catalog/data/catalog_dtos.dart';
 import '../../catalog/presentation/shop_state.dart';
+import '../../profile/presentation/profile_providers.dart';
 import '../data/home_dtos.dart';
 import '../data/home_repository.dart';
 
@@ -11,6 +12,8 @@ part 'home_providers.g.dart';
 /// `GET home`. Kept alive so switching tabs doesn't reload it.
 @Riverpod(keepAlive: true)
 Future<HomeDto> homeData(Ref ref) async {
+  // Counts, address and picks are the member's: reload for someone else.
+  ref.watch(currentMemberIdProvider);
   final home = await ref.watch(homeRepositoryProvider).home();
   ref.read(shopCountsProvider.notifier).seed(home.counts);
   // Fresher bell count than the cached home answer.

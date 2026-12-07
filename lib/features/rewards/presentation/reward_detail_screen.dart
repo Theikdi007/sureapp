@@ -7,6 +7,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../auth/presentation/pin_confirm.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/interceptors.dart';
 import '../../../core/utils/myanmar_time.dart';
@@ -15,16 +16,18 @@ import '../../../design_system/components/page_scaffold.dart';
 import '../../../design_system/components/section_header.dart';
 import '../../../design_system/components/sheet_components.dart';
 import '../../../design_system/components/sure_button.dart';
-import '../../../design_system/components/sure_dialog.dart';
 import '../../../design_system/components/sure_text_field.dart';
 import '../../../design_system/components/sure_toast.dart';
 import '../../../design_system/theme/app_theme.dart';
 import '../../../design_system/tokens/sure_metrics.dart';
 import '../../../design_system/tokens/sure_typography.dart';
-import '../../cart/data/cart_repository.dart';
+import '../../cart/presentation/location_sheet.dart' show addressIcon;
 import '../../catalog/presentation/widgets/catalog_widgets.dart'
     show showApiError;
+import '../../home/data/home_dtos.dart' show AddressDto;
 import '../../loyalty/data/loyalty_repository.dart';
+import '../../profile/presentation/address_sheet.dart';
+import '../../profile/presentation/profile_providers.dart';
 import '../data/rewards_dtos.dart';
 import '../data/rewards_repository.dart';
 import 'reward_widgets.dart';
@@ -111,7 +114,7 @@ class _RewardDetailState extends ConsumerState<RewardDetailScreen> {
     final methods = d.card.methods;
     var method = methods.isEmpty ? 'direct' : methods.first;
     String? shopCode;
-    String? addressId;
+    AddressDto? deliveryAddress;
 
     if (methods.contains('delivery') && methods.length > 1) {
       final picked = await showSureSheet<String>(
@@ -123,13 +126,14 @@ class _RewardDetailState extends ConsumerState<RewardDetailScreen> {
       method = picked;
     }
     if (method == 'delivery') {
-      addressId = await showSureSheet<String>(
+      deliveryAddress = await showSureSheet<AddressDto>(
         context,
         title: 'Deliver to',
         builder: (_) => const _AddressPicker(),
       );
-      if (addressId == null || !mounted) return;
+      if (deliveryAddress == null || !mounted) return;
     }
+    final addressId = deliveryAddress?.id;
     if (method == 'shop') {
       shopCode = await showSureSheet<String>(
         context,
@@ -140,35 +144,22 @@ class _RewardDetailState extends ConsumerState<RewardDetailScreen> {
       if (shopCode == null || !mounted) return;
     }
 
-    // Direct and code rewards have no step before the claim: confirm the
-    // points first (scan and delivery already ask for a store or address).
-    if (method == 'direct' || method == 'code') {
-      final balance = ref.read(loyaltySummaryProvider).value?.points;
-      final fmt = NumberFormat('#,##0');
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (context) => SureDialog(
-          title: Text('Use ${fmt.format(d.card.cost)} points?'),
-          content: Text(
-            balance == null
-                ? 'Claim ${d.card.title}.'
-                : 'Claim ${d.card.title}. You will have '
-                      '${fmt.format(balance - d.card.cost)} points left.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Claim'),
-            ),
-          ],
-        ),
-      );
-      if (ok != true || !mounted) return;
-    }
+    // Every claim spends points: the member confirms with their PIN, and
+    // the sheet says what it costs.
+    final balance = ref.read(loyaltySummaryProvider).value?.points;
+    final fmt = NumberFormat('#,##0');
+    final pts =
+        '${fmt.format(d.card.cost)} ${d.card.cost == 1 ? 'point' : 'points'}';
+    final ok = await confirmWithPin(
+      context,
+      title: 'Confirm with your PIN',
+      message: balance == null
+          ? 'Claim ${d.card.title} for $pts.'
+          : 'Claim ${d.card.title} for $pts. You will have '
+                '${fmt.format(balance - d.card.cost)} points left.',
+      confirmLabel: 'Claim',
+    );
+    if (!ok || !mounted) return;
 
     final action = '$method|$shopCode|$addressId';
     if (_keyFor != action) {
@@ -193,10 +184,15 @@ class _RewardDetailState extends ConsumerState<RewardDetailScreen> {
         ..invalidate(rewardsHomeProvider)
         ..invalidate(loyaltySummaryProvider);
       if (!mounted) return;
+      setState(() => _claiming = false);
       await showSureSheet<void>(
         context,
         showClose: false,
-        builder: (_) => ClaimResultBody(claim: r),
+        builder: (_) => ClaimResultBody(
+          claim: r,
+          requestedMethod: method,
+          deliveryAddress: deliveryAddress,
+        ),
       );
     } on Object catch (e) {
       // A server answer ends the action; a timeout keeps the key for retry.
@@ -225,7 +221,8 @@ class _Body extends StatelessWidget {
     final method = r.methods.isEmpty ? 'direct' : r.methods.first;
     final typeNote = switch (method) {
       'code' => 'Coupon code reward',
-      'shop' => 'Scan to claim at counter',
+      'shop' =>
+        'Scan to claim at counter${r.methods.contains('delivery') ? ' · Delivery available' : ''}',
       _ =>
         'Direct claim${r.methods.contains('delivery') ? ' · Delivery available' : ''}',
     };
@@ -538,57 +535,98 @@ class _AddressPicker extends ConsumerStatefulWidget {
 }
 
 class _AddressPickerState extends ConsumerState<_AddressPicker> {
-  late final _future = ref.read(cartRepositoryProvider).addresses();
   String? _id;
 
+  Future<void> _addAddress() async {
+    final added = await showAddressSheet(context);
+    if (added != null && mounted) {
+      Navigator.of(context).pop(added);
+    }
+  }
+
   @override
-  Widget build(BuildContext context) => FutureBuilder(
-    future: _future,
-    builder: (context, snap) {
-      final list = snap.data;
-      if (snap.hasError) {
-        return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 24),
-          child: Text(
-            "Couldn't load your addresses.",
-            textAlign: TextAlign.center,
-            style: SureText.body3().copyWith(color: context.colors.inkFaded),
-          ),
-        );
-      }
-      if (list == null) {
-        return const Padding(
-          padding: EdgeInsets.symmetric(vertical: 40),
-          child: Center(child: CircularProgressIndicator(strokeWidth: 2.5)),
-        );
-      }
-      _id ??=
-          (list.where((a) => a.isDefault).firstOrNull ?? list.firstOrNull)?.id;
-      return Column(
+  Widget build(BuildContext context) {
+    final addresses = ref.watch(savedAddressesProvider);
+    return switch (addresses) {
+      AsyncError(:final error) when !addresses.isLoading => EmptyState(
+        icon: LucideIcons.wifiOff,
+        title: "Couldn't load your addresses",
+        description: error is ApiException ? error.userMessage : null,
+        action: SureLink(
+          'Try again',
+          onTap: () => ref.invalidate(savedAddressesProvider),
+        ),
+      ),
+      AsyncData(value: final list) when list.isEmpty => Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final a in list) ...[
-            SelectRow(
-              icon: LucideIcons.mapPinHouse,
-              title: a.label,
-              description: a.shortLabel,
-              selected: _id == a.id,
-              onSelect: () => setState(() => _id = a.id),
-            ),
-            const SizedBox(height: 10),
-          ],
-          const SizedBox(height: 6),
+          const EmptyState(
+            icon: LucideIcons.mapPin,
+            title: 'No saved addresses',
+            description: 'Add a delivery address to receive your reward.',
+          ),
+          const SizedBox(height: 8),
           SureButton(
-            label: 'Deliver here',
-            onPressed: _id == null
-                ? null
-                : () => Navigator.of(context).pop(_id),
+            label: 'Add an address',
+            startIcon: LucideIcons.plus,
+            onPressed: _addAddress,
           ),
         ],
-      );
-    },
-  );
+      ),
+      AsyncData(value: final list) => () {
+        final selected =
+            list.where((a) => a.id == _id).firstOrNull ??
+            list.where((a) => a.isDefault).firstOrNull ??
+            list.first;
+        _id = selected.id;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final a in list) ...[
+                      SelectRow(
+                        icon: addressIcon(a.icon),
+                        title: a.label,
+                        description: a.shortLabel,
+                        selected: _id == a.id,
+                        onSelect: () => setState(() => _id = a.id),
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                    if (list.length < 10) ...[
+                      SureButton(
+                        label: 'Add new address',
+                        startIcon: LucideIcons.plus,
+                        variant: SureButtonVariant.outline,
+                        onPressed: _addAddress,
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            SureButton(
+              label: 'Deliver here',
+              onPressed: () => Navigator.of(context).pop(selected),
+            ),
+          ],
+        );
+      }(),
+      _ => const Padding(
+        padding: EdgeInsets.symmetric(vertical: 40),
+        child: Center(child: CircularProgressIndicator(strokeWidth: 2.5)),
+      ),
+    };
+  }
 }
 
 /// Scans the store counter's QR (`shopCode`), or takes it typed. Checks it
@@ -731,15 +769,29 @@ class _ShopScannerState extends ConsumerState<_ShopScanner> {
 /// Prototype "REWARD CLAIM SHEET": the code with copy, or a check, the
 /// points used and the API's note.
 class ClaimResultBody extends StatelessWidget {
-  const ClaimResultBody({super.key, required this.claim});
+  const ClaimResultBody({
+    super.key,
+    required this.claim,
+    this.requestedMethod,
+    this.deliveryAddress,
+  });
 
   final RewardClaimDto claim;
+  final String? requestedMethod;
+  final AddressDto? deliveryAddress;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final r = claim;
-    final title = switch (r.method) {
+    final normalizedMethod = r.method.trim().toLowerCase();
+    final effectiveMethod = requestedMethod == 'delivery'
+        ? 'delivery'
+        : switch (normalizedMethod) {
+            'code' || 'shop' || 'delivery' || 'direct' => normalizedMethod,
+            _ => requestedMethod ?? normalizedMethod,
+          };
+    final title = switch (effectiveMethod) {
       'code' => 'Your coupon code',
       'shop' => 'Claimed at the counter',
       'delivery' => 'On its way to you',
@@ -763,6 +815,24 @@ class ClaimResultBody extends StatelessWidget {
           textAlign: TextAlign.center,
           style: SureTypography.style(size: 13, color: c.inkFaded),
         ),
+        if (effectiveMethod == 'delivery' && deliveryAddress != null) ...[
+          const SizedBox(height: 8),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(LucideIcons.mapPin, size: 14, color: c.inkFaded),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  '${deliveryAddress!.label} · ${deliveryAddress!.shortLabel}',
+                  textAlign: TextAlign.center,
+                  style: SureText.caption1(SureTypography.medium)
+                      .copyWith(color: c.inkFaded),
+                ),
+              ),
+            ],
+          ),
+        ],
         const SizedBox(height: 16),
         if (r.code case final code?)
           _CodeBox(code: code)

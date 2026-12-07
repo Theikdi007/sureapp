@@ -12,6 +12,8 @@ class ListRow extends StatelessWidget {
     super.key,
     required this.title,
     this.icon,
+    this.iconColor,
+    this.titleColor,
     this.leading,
     this.subtitle,
     this.trailing,
@@ -21,6 +23,8 @@ class ListRow extends StatelessWidget {
 
   final String title;
   final IconData? icon;
+  final Color? iconColor;
+  final Color? titleColor;
 
   /// Replaces [icon] (e.g. an avatar).
   final Widget? leading;
@@ -56,7 +60,7 @@ class ListRow extends StatelessWidget {
                 if (leading != null)
                   leading!
                 else if (icon != null)
-                  Icon(icon, size: 20, color: c.primaryInk),
+                  Icon(icon, size: 20, color: iconColor ?? c.primaryInk),
                 if (leading != null || icon != null)
                   const SizedBox(width: SureSpace.x3),
                 Expanded(
@@ -68,7 +72,7 @@ class ListRow extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: SureText.body3(SureTypography.medium)
-                            .copyWith(color: c.ink),
+                            .copyWith(color: titleColor ?? c.ink),
                       ),
                       if (subtitle != null)
                         Text(
@@ -100,21 +104,25 @@ class ListGroup extends StatelessWidget {
     super.key,
     required this.children,
     this.radius = SureRadius.xl,
+    this.bordered = true,
   });
 
   final List<Widget> children;
   final double radius;
+  final bool bordered;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     return Container(
-      decoration: BoxDecoration(
-        // Inline prototype box: no fill, the inline ring (see boxBorder).
-        borderRadius: SureRadius.all(radius),
-        border: Border.all(color: c.boxBorder),
-      ),
-      clipBehavior: Clip.antiAlias,
+      decoration: bordered
+          ? BoxDecoration(
+              // Inline prototype box: no fill, the inline ring (see boxBorder).
+              borderRadius: SureRadius.all(radius),
+              border: Border.all(color: c.boxBorder),
+            )
+          : null,
+      clipBehavior: bordered ? Clip.antiAlias : Clip.none,
       child: Material(
         type: MaterialType.transparency,
         child: Column(

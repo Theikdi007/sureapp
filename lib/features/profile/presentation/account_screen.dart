@@ -185,6 +185,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
 
     return PageScaffold(
       title: 'Account settings',
+      subtitle: 'Profile, security & addresses',
       headerGap: 18,
       maxContentWidth: 720,
       slivers: [
@@ -366,17 +367,22 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                     filled: true,
                     fillColor: c.raised,
                     hintText: 'Choose a date',
-                    hintStyle: SureText.body2().copyWith(color: c.inkFaded),
-                    constraints: const BoxConstraints(minHeight: 48),
+                    // Same metrics as `SureTextField` (40 tall, 14 pt text).
+                    hintStyle: SureText.body3().copyWith(color: c.inkFaded),
+                    constraints: const BoxConstraints(minHeight: 40),
                     contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 14,
+                      horizontal: 12,
+                      vertical: 10,
                     ),
-                    suffixIcon: Icon(
-                      LucideIcons.calendar,
-                      size: 18,
-                      color: c.inkFaded,
+                    suffixIcon: Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 12),
+                      child: Icon(
+                        LucideIcons.calendar,
+                        size: 18,
+                        color: c.inkFaded,
+                      ),
                     ),
+                    suffixIconConstraints: const BoxConstraints(),
                     border: OutlineInputBorder(
                       borderRadius: SureRadius.all(SureRadius.medium),
                       borderSide: BorderSide(
@@ -398,7 +404,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                       ? null
                       : Text(
                           DateFormat('d MMM y').format(dob),
-                          style: SureText.body2().copyWith(color: c.ink),
+                          style: SureText.body3().copyWith(color: c.ink),
                         ),
                 ),
               ),
@@ -466,7 +472,8 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   }
 }
 
-/// Change password (`POST me/password`), folded away until opened.
+/// Change PIN (`POST me/password`), folded away until opened. The new PIN
+/// is exactly 6 digits; the current one may predate that rule.
 class _PasswordSection extends ConsumerStatefulWidget {
   const _PasswordSection();
 
@@ -508,11 +515,15 @@ class _PasswordSectionState extends ConsumerState<_PasswordSection> {
 
   bool get _ready =>
       _current.text.isNotEmpty &&
-      _new.text.isNotEmpty &&
-      _confirm.text.isNotEmpty;
+      SureTextField.isPin(_new.text) &&
+      _confirm.text.length == SureTextField.pinLength;
 
-  /// Every message for [field]: `password_weak` lists each unmet rule.
+  /// Every message for [field]. `password_weak` lists each unmet rule as a
+  /// short label, so it shows the sentence in `detail` instead.
   String? _messages(String field) {
+    if (field == 'newPassword' && _error?.code == 'mobile.password_weak') {
+      return _error!.userMessage;
+    }
     final list = [
       for (final e in _error?.errors ?? const <ApiFieldError>[])
         if (e.field == field) e.message,
@@ -538,7 +549,7 @@ class _PasswordSectionState extends ConsumerState<_PasswordSection> {
       _toggle();
       SureToast.show(
         context,
-        'Password updated',
+        'PIN updated',
         icon: LucideIcons.lock,
         color: SureToastColor.positive,
       );
@@ -565,6 +576,7 @@ class _PasswordSectionState extends ConsumerState<_PasswordSection> {
       String hint,
       String? err, {
       Iterable<String>? autofill,
+      bool pin = false,
     }) => Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Column(
@@ -575,6 +587,7 @@ class _PasswordSectionState extends ConsumerState<_PasswordSection> {
             placeholder: hint,
             semanticLabel: hint,
             obscureText: true,
+            pin: pin,
             startIcon: LucideIcons.lock,
             enabled: !_saving,
             error: err != null,
@@ -591,7 +604,7 @@ class _PasswordSectionState extends ConsumerState<_PasswordSection> {
         SectionHeader(
           title: 'Security',
           size: SectionHeaderSize.small,
-          action: SureLink(_open ? 'Close' : 'Set password', onTap: _toggle),
+          action: SureLink(_open ? 'Close' : 'Change PIN', onTap: _toggle),
         ),
         AnimatedSize(
           duration: SureMotion.medium,
@@ -610,31 +623,33 @@ class _PasswordSectionState extends ConsumerState<_PasswordSection> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          'Change Password',
+                          'Change PIN',
                           style: SureText.body3(SureTypography.bold)
                               .copyWith(color: c.ink),
                         ),
                         const SizedBox(height: 10),
                         pwd(
                           _current,
-                          'Current password',
+                          'Current PIN',
                           curErr,
                           autofill: const [AutofillHints.password],
                         ),
                         pwd(
                           _new,
-                          'New password',
+                          'New PIN',
                           newErr,
                           autofill: const [AutofillHints.newPassword],
+                          pin: true,
                         ),
                         pwd(
                           _confirm,
-                          'Confirm new password',
+                          'Confirm new PIN',
                           confErr,
                           autofill: const [AutofillHints.newPassword],
+                          pin: true,
                         ),
                         Text(
-                          'At least 8 characters, with a letter and a number.',
+                          '6 digits, numbers only.',
                           style: SureTypography.style(
                             size: 11,
                             height: 1.5,
@@ -651,7 +666,7 @@ class _PasswordSectionState extends ConsumerState<_PasswordSection> {
                         ],
                         const SizedBox(height: 10),
                         SureButton(
-                          label: 'Update Password',
+                          label: 'Update PIN',
                           size: SureButtonSize.medium,
                           loading: _saving,
                           onPressed: _ready ? _submit : null,
@@ -672,7 +687,8 @@ class _AddressSection extends ConsumerWidget {
 
   static IconData iconFor(String name) => switch (name) {
     'map-pin-house' || 'house' || 'home' => LucideIcons.mapPinHouse,
-    'building' || 'building-2' || 'briefcase' => LucideIcons.building2,
+    'briefcase' => LucideIcons.briefcase,
+    'building' || 'building-2' => LucideIcons.building2,
     _ => LucideIcons.mapPin,
   };
 

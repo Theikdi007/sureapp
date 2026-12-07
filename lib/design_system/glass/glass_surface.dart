@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../theme/app_theme.dart';
@@ -40,7 +41,27 @@ class GlassSurface extends ConsumerWidget {
     this.tint,
     this.solidColor,
     this.interactive = false,
+    this.edge = false,
+    this.flat = false,
+    this.pressScale = 0.95,
   });
+
+  /// Size while pressed when [interactive]: the prototype's `style-active`
+  /// scale (0.94 for 40 pt discs, 0.95 for the search bubble).
+  final double pressScale;
+
+  /// Plain glass, as the prototype's floating tab bar draws it: tint,
+  /// blur and saturation only, no edge lens, rim or sheen. Those draw a
+  /// second tone around the edge that a 62 pt bar can't hide, so the bar
+  /// would read as two shapes instead of one sheet of glass.
+  final bool flat;
+
+  /// A full-width bar at the screen edge (status bar strip, pinned page
+  /// header). Like iOS 26's scroll-edge effect it is tinted with the page
+  /// colour and has no rim, lens or border: at rest it is indistinguishable
+  /// from the page, so every screen's top looks the same, and it only
+  /// frosts what scrolls under it.
+  final bool edge;
 
   final Widget child;
   final BorderRadius borderRadius;
@@ -58,15 +79,18 @@ class GlassSurface extends ConsumerWidget {
   /// the opaque tint or `raised`.
   final Color? solidColor;
 
-  /// iOS 26 glass controls answer a touch: the glass swells a little and
-  /// lights up under the finger, then springs back. For tappable glass
+  /// Glass controls answer a touch: the glass shrinks to [pressScale] like
+  /// the prototype's buttons and lights up under the finger (iOS 26), then
+  /// springs back. For tappable glass
   /// (floating buttons); the tap itself stays with the child.
   final bool interactive;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final surface = _surface(context, ref);
-    return interactive ? _GlassPress(child: surface) : surface;
+    return interactive
+        ? _GlassPress(scale: pressScale, child: surface)
+        : surface;
   }
 
   Widget _surface(BuildContext context, WidgetRef ref) {
@@ -80,6 +104,28 @@ class GlassSurface extends ConsumerWidget {
     Widget content = padding == null
         ? child
         : Padding(padding: padding!, child: child);
+
+    if (edge) {
+      if (t == GlassTier.solid) {
+        return ColoredBox(color: c.page, child: content);
+      }
+      final glass = ClipRect(
+        child: BackdropFilter(
+          filter: t == GlassTier.liquid ? _liquidFilter : _frostedFilter,
+          child: ColoredBox(
+            color: c.page.withValues(alpha: _edgeTint),
+            child: content,
+          ),
+        ),
+      );
+      // At rest the bar is the page (the prototype's status bar). The blur
+      // reaches past the bar's bottom edge, so as glass it would smear the
+      // first row's avatar or card into a grey band with nothing under it.
+      return _ScrolledUnder(
+        resting: ColoredBox(color: c.page, child: content),
+        scrolled: glass,
+      );
+    }
 
     final shadows = shadow ? SureShadow.glass(c.shadow) : null;
 
@@ -113,7 +159,9 @@ class GlassSurface extends ConsumerWidget {
     final surface = DecoratedBox(
       decoration: BoxDecoration(color: tint, borderRadius: borderRadius),
       position: DecorationPosition.background,
-      child: liquid
+      child: flat
+          ? content
+          : liquid
           // Behind the content: the sheen must not wash out the colors of
           // buttons and text sitting on the glass.
           ? CustomPaint(
@@ -129,7 +177,7 @@ class GlassSurface extends ConsumerWidget {
               child: content,
             ),
     );
-    content = liquid && GlassLens.available
+    content = liquid && !flat && GlassLens.available
         // iOS 26: blur + saturation, then the edge lens.
         ? GlassLensBackdrop(
             inner: _liquidFilter,
@@ -148,6 +196,10 @@ class GlassSurface extends ConsumerWidget {
       ),
     );
   }
+
+  /// Page tint of [edge] bars: enough to keep the clock and title readable
+  /// over scrolled photos, light enough to still read as glass.
+  static const double _edgeTint = 0.8;
 
   static final ui.ImageFilter _frostedFilter = ui.ImageFilter.blur(
     sigmaX: 12,
@@ -174,8 +226,9 @@ class GlassSurface extends ConsumerWidget {
 }
 
 class _GlassPress extends StatefulWidget {
-  const _GlassPress({required this.child});
+  const _GlassPress({required this.scale, required this.child});
 
+  final double scale;
   final Widget child;
 
   @override
@@ -216,7 +269,7 @@ class _GlassPressState extends State<_GlassPress>
               ? Curves.easeOutBack.transform(_press.value)
               : Curves.easeOut.transform(_press.value);
           return Transform.scale(
-            scale: reduceMotion ? 1 : 1 + 0.06 * v,
+            scale: reduceMotion ? 1 : 1 - (1 - widget.scale) * v,
             child: CustomPaint(
               foregroundPainter: _PressGlowPainter(
                 at: _at,
@@ -320,4 +373,63 @@ class _SpecularRimPainter extends CustomPainter {
   @override
   bool shouldRepaint(_SpecularRimPainter old) =>
       old.radius != radius || old.colors != colors;
+}
+
+/// Shows [scrolled] once the enclosing scrollable has moved content under
+/// the top edge, [resting] before that (or with no scrollable). Rebuilds
+/// only when that flips, not on every scroll tick.
+class _ScrolledUnder extends StatefulWidget {
+  const _ScrolledUnder({required this.resting, required this.scrolled});
+
+  final Widget resting;
+  final Widget scrolled;
+
+  @override
+  State<_ScrolledUnder> createState() => _ScrolledUnderState();
+}
+
+class _ScrolledUnderState extends State<_ScrolledUnder> {
+  ScrollPosition? _position;
+  bool _under = false;
+
+  bool get _isUnder {
+    final p = _position;
+    return p != null &&
+        p.hasPixels &&
+        p.hasContentDimensions &&
+        p.pixels > p.minScrollExtent + 0.5;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final p = Scrollable.maybeOf(context)?.position;
+    if (p == _position) return;
+    _position?.removeListener(_onScroll);
+    _position = p?..addListener(_onScroll);
+    _under = _isUnder; // build runs next, no setState needed
+  }
+
+  void _onScroll() {
+    if (_isUnder == _under) return;
+    // A position can notify during layout (content size changes): defer.
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _isUnder != _under) setState(() => _under = _isUnder);
+      });
+    } else {
+      setState(() => _under = _isUnder);
+    }
+  }
+
+  @override
+  void dispose() {
+    _position?.removeListener(_onScroll);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _under ? widget.scrolled : widget.resting;
 }

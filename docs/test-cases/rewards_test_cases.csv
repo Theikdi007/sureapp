@@ -1,0 +1,49 @@
+﻿ID,Module,Feature,Test Case (EN),Test Case (MY),Precondition (EN),Precondition (MY),Steps (EN),Steps (MY),Expected Result (EN),Expected Result (MY),Priority,Type,Status
+RWD-01,Rewards,Rewards home,Rewards tab loads,Rewards tab ပွင့်ခြင်း,Signed in as a real iSure member,iSure member အစစ်ဖြင့် Login ဝင်ထား,1. Open Rewards tab,1. Rewards tab ဖွင့်ပါ,"Points balance, Featured Picks and rows Discount Coupons, Special Sales, Engraving Service appear in that order",Point လက်ကျန်၊ Featured Picks နှင့် Discount Coupons၊ Special Sales၊ Engraving Service အစဉ်လိုက် ပြရမည်,High,Positive,Not run
+RWD-02,Rewards,Rewards home,Empty reward row,Reward မရှိသော row,A section has no rewards,Section တစ်ခုတွင် reward မရှိ,1. Open Rewards tab,1. Rewards tab ဖွင့်ပါ,Row shows 'Nothing here right now','Nothing here right now' ပြရမည်,Low,Edge,Not run
+RWD-03,Rewards,Reward detail,Reward detail content,Reward အသေးစိတ် ပြသခြင်း,On Rewards tab,Rewards tab တွင်,1. Tap any reward card,1. Reward card တစ်ခု နှိပ်ပါ,"Shows image, title, points, Description, Terms and Conditions, Available at, expiry date (Myanmar time) and 'Only N left' when stock is low",ပုံ၊ ခေါင်းစဉ်၊ Point၊ Description၊ Terms and Conditions၊ Available at၊ သက်တမ်းကုန်ရက် (မြန်မာစံတော်ချိန်) နှင့် stock နည်းလျှင် 'Only N left' ပြရမည်,High,Positive,Not run
+RWD-04,Rewards,Reward detail,Claim disabled when not eligible,မထိုက်တန်ပါက Claim နှိပ်မရခြင်း,Reward needs more points / higher tier than member has,Member ထက် Point / Tier ပိုလိုသော reward,1. Open the reward detail,1. Reward detail ဖွင့်ပါ,Claim button disabled and the hint (reason) shown below it,Claim ခလုတ် disabled ဖြစ်ပြီး အကြောင်းရင်း (hint) ပြရမည်,High,Negative,Not run
+RWD-05,Rewards,Claim - Coupon code,Claim a coupon-code reward,Coupon code reward ကို Claim လုပ်ခြင်း,Enough points; coupon-code reward,Point လုံလောက်၊ Coupon code reward,"1. Tap Claim
+2. Read the confirm text 'Claim X for N points. You will have …'
+3. Confirm with your PIN
+4. Tap Copy code","1. Claim နှိပ်ပါ
+2. 'Claim X for N points. You will have …' ကို ဖတ်ပါ
+3. PIN ဖြင့် အတည်ပြုပါ
+4. Copy code နှိပ်ပါ",'Reward claimed' with 'Your coupon code'; Copy shows 'Code copied — paste it in the partner app'; balance decreases by exact points,'Reward claimed' နှင့် 'Your coupon code' ပြရမည်၊ Copy နှိပ်လျှင် 'Code copied…' ပေါ်ရမည်၊ Point အတိအကျ လျော့ရမည်,High,Positive,Not run
+RWD-06,Rewards,Claim,Wrong PIN on claim confirmation,Claim အတည်ပြုစဉ် PIN မှားခြင်း,Claim confirm sheet open,Claim အတည်ပြု sheet ဖွင့်ထား,"1. Enter a wrong PIN
+2. Tap Confirm","1. PIN မှား ထည့်ပါ
+2. Confirm နှိပ်ပါ",Error shown; reward not claimed; points unchanged,Error ပြရမည်၊ Claim မဖြစ်ရ၊ Point မလျော့ရ,High,Negative,Not run
+RWD-07,Rewards,Claim - At counter,Claim at counter by scanning store QR,ဆိုင် QR စကင်ဖတ်၍ Counter တွင် Claim လုပ်ခြင်း,Shop-claim reward; at a store that offers it,ဆိုင်တွင် Claim ရသော reward၊ ထို reward ရသောဆိုင်တွင် ရှိ,"1. Tap Claim > Claim at a counter
+2. Scan to claim (store QR)
+3. Confirm with your PIN","1. Claim > Claim at a counter နှိပ်ပါ
+2. ဆိုင် QR ကို Scan to claim ဖြင့် ဖတ်ပါ
+3. PIN ဖြင့် အတည်ပြုပါ",'Claimed at the counter' with reference number; points deducted,'Claimed at the counter' နှင့် Ref နံပါတ် ပြရမည်၊ Point လျော့ရမည်,High,Positive,Not run
+RWD-08,Rewards,Claim - At counter,Type store code instead of scanning,Scan မလုပ်ဘဲ ဆိုင်ကုဒ် ရိုက်ထည့်ခြင်း,Shop-claim reward,ဆိုင်တွင် Claim ရသော reward,"1. Claim at a counter > Type the store code
+2. Enter e.g. YGN-1
+3. Tap Check store","1. Claim at a counter > Type the store code နှိပ်ပါ
+2. ဥပမာ YGN-1 ထည့်ပါ
+3. Check store နှိပ်ပါ",Valid store is accepted and claim continues; 'Scan the QR instead' switches back,ဆိုင်မှန်လျှင် လက်ခံပြီး ဆက်လုပ်နိုင်ရမည်၊ 'Scan the QR instead' ဖြင့် ပြန်ပြောင်းနိုင်ရမည်,Medium,Positive,Not run
+RWD-09,Rewards,Claim - At counter,Store not allowed for this reward,ဤ reward ကို ထိုဆိုင်တွင် Claim မရခြင်း,Store code of a shop that does not offer the reward,Reward မပေးသောဆိုင်၏ ကုဒ်,1. Scan / type that store code,1. ထိုဆိုင်ကုဒ်ကို Scan / ရိုက်ထည့်ပါ,Error 'This reward can't be claimed at that store. Scan the QR at a store that offers it.','This reward can't be claimed at that store…' error ပြရမည်,Medium,Negative,Not run
+RWD-10,Rewards,Claim - At counter,Camera permission denied for QR,QR အတွက် Camera ခွင့်ပြုချက် ငြင်းခြင်း,Camera permission off,Camera ခွင့်ပြုချက် ပိတ်ထား,1. Tap Scan to claim,1. Scan to claim နှိပ်ပါ,"'Camera access is off. Allow it in Settings, or type the store code instead.'","'Camera access is off. Allow it in Settings, or type the store code instead.' ပြရမည်",Low,Negative,Not run
+RWD-11,Rewards,Claim - Collect in store,Direct claim (collect in store),Direct claim (ဆိုင်တွင် လာယူခြင်း),Reward supports direct claim,Direct claim ရသော reward,"1. Tap Claim > Collect in store
+2. Confirm with PIN","1. Claim > Collect in store နှိပ်ပါ
+2. PIN ဖြင့် အတည်ပြုပါ",Success shows 'Reserved for 14 days' and Ref. number,'Reserved for 14 days' နှင့် Ref. နံပါတ် ပြရမည်,Medium,Positive,Not run
+RWD-12,Rewards,Claim - Delivery,Claim with delivery to address,လိပ်စာသို့ ပို့ဆောင်ရန် Claim လုပ်ခြင်း,Reward supports delivery; member has an address,Delivery ရသော reward၊ လိပ်စာရှိ,"1. Tap Claim > Deliver to me
+2. Choose an address > Deliver here
+3. Confirm with PIN","1. Claim > Deliver to me နှိပ်ပါ
+2. လိပ်စာရွေး > Deliver here နှိပ်ပါ
+3. PIN ဖြင့် အတည်ပြုပါ",Success 'On its way to you' with the chosen address,ရွေးထားသောလိပ်စာနှင့်အတူ 'On its way to you' ပြရမည်,Medium,Positive,Not run
+RWD-13,Rewards,Claim - Delivery,Delivery claim without an address,လိပ်စာမရှိဘဲ Delivery Claim လုပ်ခြင်း,No saved address,လိပ်စာ မရှိ,1. Tap Claim > Deliver to me,1. Claim > Deliver to me နှိပ်ပါ,User is asked to add an address ('Choose a delivery address…'); claim not sent,လိပ်စာထည့်ရန် တောင်းရမည်၊ Claim မပို့ရ,Medium,Negative,Not run
+RWD-14,Rewards,Claim,Insufficient points,Point မလုံလောက်ခြင်း,Balance lower than reward points (e.g. spent on another device),Point လက်ကျန် reward ထက်နည်း (ဥပမာ အခြားစက်တွင် သုံးပြီး),1. Claim the reward,1. Reward ကို Claim လုပ်ပါ,Error 'You don't have enough points for this.'; no points deducted,'You don't have enough points for this.' ပြပြီး Point မလျော့ရ,High,Negative,Not run
+RWD-15,Rewards,Claim,Daily points limit exceeded,တစ်ရက်တာ Point ကန့်သတ်ချက် ကျော်ခြင်း,Member near the daily limit,တစ်ရက်ကန့်သတ်ချက် နီးပါး သုံးပြီး,1. Claim a reward over the limit,1. ကန့်သတ်ချက်ကျော်သော reward ကို Claim လုပ်ပါ,Error 'That's over your daily points limit. Over by N points.','That's over your daily points limit. Over by N points.' ပြရမည်,Medium,Negative,Not run
+RWD-16,Rewards,Claim,Reward unavailable,Reward မရနိုင်တော့ခြင်း,Reward expired / out of stock / already claimed / above club level,Reward သက်တမ်းကုန် / ကုန်သွား / Claim ပြီး / Level မမီ,1. Claim the reward,1. Reward ကို Claim လုပ်ပါ,Clear error with the reason; points unchanged,အကြောင်းရင်းပါသော error ပြပြီး Point မလျော့ရ,Medium,Negative,Not run
+RWD-17,Rewards,Claim,Double tap / retry does not double-charge,နှစ်ခါနှိပ် / ပြန်ကြိုးစားလျှင် Point နှစ်ခါ မဖြတ်ခြင်း,Slow network,Network နှေး,"1. Tap Confirm twice quickly, or lose network after Confirm and retry",1. Confirm ကို မြန်မြန် နှစ်ခါနှိပ်ပါ (သို့) Confirm ပြီး network ပြတ်ကာ ပြန်ကြိုးစားပါ,Only one claim is created; points deducted once,Claim တစ်ခုသာ ဖြစ်ပြီး Point တစ်ကြိမ်သာ လျော့ရမည်,High,Edge,Not run
+RWD-18,Rewards,Rewards home,Birthday treat only in birthday month,မွေးလတွင်သာ Birthday treat ပြခြင်း,Birthday set to current month (and another month for compare),မွေးနေ့ကို ယခုလ (နှိုင်းယှဉ်ရန် အခြားလ) သတ်မှတ်,1. Open Rewards tab,1. Rewards tab ဖွင့်ပါ,'Birthday treat' card visible only in the birthday month,'Birthday treat' card ကို မွေးလတွင်သာ မြင်ရမည်,Low,Edge,Not run
+RWD-19,Rewards,Member coupons,Member coupons list and copy,Member coupon စာရင်းနှင့် Copy လုပ်ခြင်း,Member has tier coupons,Tier coupon ရှိ,"1. Rewards > Member coupon codes
+2. Tap Copy on a coupon","1. Rewards > Member coupon codes နှိပ်ပါ
+2. Coupon တစ်ခုတွင် Copy နှိပ်ပါ",Coupons listed; toast 'Coupon CODE copied — use it at checkout'; clipboard has the code,Coupon များ ပြရမည်၊ 'Coupon CODE copied — use it at checkout' ပေါ်ပြီး clipboard တွင် ကုဒ်ရှိရမည်,Medium,Positive,Not run
+RWD-20,Rewards,Member coupons,No member coupons,Member coupon မရှိခြင်း,Member has no tier coupons,Tier coupon မရှိ,1. Open Member coupon codes,1. Member coupon codes ဖွင့်ပါ,'No member coupons yet' / 'Coupons for your tier will show up here','No member coupons yet' ပြရမည်,Low,Edge,Not run
+RWD-21,Rewards,Member coupons,Member coupon detail,Member coupon အသေးစိတ်,Member has tier coupons,Tier coupon ရှိ,1. Tap a coupon,1. Coupon တစ်ခု နှိပ်ပါ,"Shows code, How to use, Where to use, Terms",ကုဒ်၊ How to use၊ Where to use၊ Terms ပြရမည်,Low,Positive,Not run
+RWD-22,Rewards,Tier benefits,Open Tier benefits,Tier benefits ဖွင့်ခြင်း,Signed in,Login ဝင်ထား,1. Rewards > Tier benefits,1. Rewards > Tier benefits နှိပ်ပါ,Current tier highlighted with its benefits,လက်ရှိ Tier နှင့် အကျိုးခံစားခွင့်များ ပြရမည်,Low,Positive,Not run
+RWD-23,Rewards,Points,Claim appears in point history,Claim လုပ်ထားမှုကို Point history တွင် မြင်ရခြင်း,A reward was just claimed,Reward Claim ပြီးခါစ,1. Rewards > Point Detail > View Point History,1. Rewards > Point Detail > View Point History နှိပ်ပါ,New deduction transaction with correct points and date; notification received,Point နှင့် ရက်စွဲ မှန်ကန်သော transaction အသစ် ပြရမည်၊ Notification ရရမည်,Medium,Positive,Not run
+RWD-24,Rewards,Error handling,Development (non-iSure) account,iSure မဟုတ်သော Dev အကောင့်,Signed in with dev login,Dev login ဖြင့် ဝင်ထား,1. Open Rewards tab,1. Rewards tab ဖွင့်ပါ,Message that loyalty isn't available for a Development sign-in; no crash,Dev sign-in တွင် loyalty မရကြောင်း message ပြရမည်၊ crash မဖြစ်ရ,Low,Negative,Not run

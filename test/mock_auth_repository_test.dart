@@ -71,11 +71,11 @@ void main() {
     );
     await repo.setPassword(
       ticket: ticket.ticket,
-      password: 'sure2026y',
-      confirm: 'sure2026y',
+      password: '246810',
+      confirm: '246810',
     );
     expect((await repo.checkPhone(phone)).status, PhoneCheckStatus.password);
-    await repo.login(phone: phone, password: 'sure2026y');
+    await repo.login(phone: phone, password: '246810');
   });
 
   test('ticket is single use', () async {
@@ -86,15 +86,11 @@ void main() {
     );
     await repo.setPassword(
       ticket: t.ticket,
-      password: 'abc12345',
-      confirm: 'abc12345',
+      password: '135790',
+      confirm: '135790',
     );
     await expectLater(
-      repo.setPassword(
-        ticket: t.ticket,
-        password: 'abc12345',
-        confirm: 'abc12345',
-      ),
+      repo.setPassword(ticket: t.ticket, password: '135790', confirm: '135790'),
       throwsApi('mobile.otp_ticket_invalid'),
     );
   });

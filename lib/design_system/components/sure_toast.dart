@@ -120,11 +120,21 @@ class _ToastView extends StatelessWidget {
               // iOS 26: glass tinted with the status colour; elsewhere the
               // prototype's solid alert.
               child: LiquidGlassSwitch(
+                // The faded status colours are translucent (16% in dark):
+                // blend them over the raised surface first, so a stronger
+                // glass tint stays a tinted dark/light panel instead of
+                // solid neon. The overlay has no Material ancestor, so the
+                // transparency Material gives the text its default style
+                // (otherwise Flutter draws the yellow "missing Material"
+                // underline).
                 liquid: (_) => GlassSurface(
                   borderRadius: SureRadius.all(SureRadius.medium),
-                  tint: bg.withValues(alpha: 0.88),
-                  solidColor: bg,
-                  child: content,
+                  tint: Color.alphaBlend(bg, c.raised).withValues(alpha: 0.88),
+                  solidColor: Color.alphaBlend(bg, c.raised),
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: content,
+                  ),
                 ),
                 otherwise: (_) => Material(
                   color: bg,

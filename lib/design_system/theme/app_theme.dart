@@ -62,7 +62,12 @@ abstract final class AppTheme {
       textTheme: text,
       fontFamily: SureTypography.fontFamily,
       extensions: [c],
-      splashFactory: InkSparkle.splashFactory,
+      // Prototype: no ripples. Rows light up with `neutral-faded` while
+      // pressed (its hover fill); buttons and cards shrink (PressScale).
+      splashFactory: NoSplash.splashFactory,
+      splashColor: Colors.transparent,
+      highlightColor: c.neutralFaded,
+      hoverColor: c.neutralFaded,
       materialTapTargetSize: MaterialTapTargetSize.padded,
       appBarTheme: AppBarTheme(
         // Explicit: with a transparent app bar Flutter would guess white

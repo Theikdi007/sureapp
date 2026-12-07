@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/network/api_exception.dart';
@@ -14,15 +13,12 @@ import '../../../design_system/components/flash_timer.dart';
 import '../../../design_system/components/section_header.dart';
 import '../../../design_system/components/sure_button.dart';
 import '../../../design_system/components/sure_image.dart';
-import '../../../design_system/components/word_fit_text.dart';
-import '../../../design_system/glass/glass_surface.dart';
 import '../../../design_system/components/page_scaffold.dart'
     show StatusBarStrip, refreshQuietly;
 import '../../../design_system/theme/app_theme.dart';
 import '../../../design_system/tokens/sure_colors.dart';
 import '../../../design_system/tokens/sure_metrics.dart';
 import '../../../design_system/tokens/sure_typography.dart';
-import '../../auth/presentation/auth_providers.dart';
 import '../../catalog/data/catalog_dtos.dart';
 import '../../catalog/presentation/shop_state.dart';
 import '../../loyalty/data/loyalty_repository.dart';
@@ -30,7 +26,6 @@ import '../data/home_dtos.dart';
 import '../../catalog/presentation/widgets/catalog_widgets.dart';
 import 'home_providers.dart';
 import '../../cart/presentation/location_sheet.dart';
-import '../../../core/utils/plural.dart';
 
 /// Home tab (prototype `HomeScreen`): deliver-to header with wishlist and
 /// bell, hero carousel, tier card, Rewards banner, What's New, Flash Deals,
@@ -275,19 +270,16 @@ class _HomeContent extends ConsumerWidget {
     // horizontal rails (which pad their own headers).
     final sections = <(Widget, bool)>[
       if (home.hero.isNotEmpty) (_HeroCarousel(banners: home.hero), true),
-      (const _TierCard(), true),
       (const _RewardsBanner(), true),
-      if (home.whatsNew.isNotEmpty) (_WhatsNew(banners: home.whatsNew), true),
+      if (home.whatsNew.isNotEmpty) (_WhatsNew(banners: home.whatsNew), false),
       if (home.flashDeals.items.isNotEmpty)
         (_FlashDeals(deals: home.flashDeals), false),
-      if (home.vendors.isNotEmpty) (_Stores(vendors: home.vendors), false),
+      (const _Categories(), true),
       if (home.brands.isNotEmpty) (_Brands(brands: home.brands), true),
       (const _ForYou(), true),
     ];
-    // Prototype gaps: 24 between sections, Rewards banner tucked 8 closer
-    // to the tier card, What's New 4 closer to the banner.
+    // Prototype gaps: 24 between sections, What's New 4 closer to Benefits.
     double gapBefore(Widget w) => switch (w) {
-      _RewardsBanner() => 16,
       _WhatsNew() => 20,
       _ => 24,
     };
@@ -436,7 +428,74 @@ class _HeroCarouselState extends State<_HeroCarousel> {
                     scale: 1,
                     semanticLabel: b.title ?? 'Banner ${i + 1}',
                     onTap: () => openLink(context, b.link),
-                    child: SureImage(b.imageUrl),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        SureImage(b.imageUrl),
+                        if (i == 0)
+                          Positioned(
+                            top: 12,
+                            left: 12,
+                            child: Transform.rotate(
+                              angle: -12 * 3.1415926535 / 180,
+                              child: Container(
+                                width: 72,
+                                height: 72,
+                                decoration: BoxDecoration(
+                                  color: SureBrand.neon,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.85),
+                                    width: 4,
+                                  ),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: Color(0x4014372D),
+                                      offset: Offset(0, 6),
+                                      blurRadius: 14,
+                                    ),
+                                  ],
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      'PROMO',
+                                      style: SureTypography.style(
+                                        size: 9,
+                                        weight: SureTypography.bold,
+                                        height: 1,
+                                        letterSpacing: 1.08,
+                                        color: SureBrand.darkGreen,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      '15%',
+                                      style: SureTypography.style(
+                                        size: 24,
+                                        weight: SureTypography.black,
+                                        height: 1,
+                                        color: SureBrand.darkGreen,
+                                      ),
+                                    ),
+                                    Text(
+                                      'OFF',
+                                      style: SureTypography.style(
+                                        size: 11,
+                                        weight: SureTypography.bold,
+                                        height: 1,
+                                        letterSpacing: 0.88,
+                                        color: SureBrand.darkGreen,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   );
                 },
               ),
@@ -473,241 +532,7 @@ class _HeroCarouselState extends State<_HeroCarousel> {
   }
 }
 
-// ─── Tier card ───────────────────────────────────────────────────────────
-
-/// The tier's colours: a gradient backdrop and two soft glows for the glass
-/// to bend, and whether the text on the glass is white.
-typedef _TierPalette = ({
-  List<Color> base,
-  Color glowA,
-  Color glowB,
-  bool whiteText,
-});
-
-/// Member card: a tier-coloured backdrop (gradient, two soft glows and a
-/// faint tier coin) under a glass panel with "Tier Level", the tier name,
-/// points and the tier coin. Liquid Glass on iOS 26, frosted elsewhere,
-/// solid with Reduce Transparency.
-class _TierCard extends ConsumerWidget {
-  const _TierCard();
-
-  static const List<_TierPalette> _light = [
-    // classic
-    (
-      base: [Color(0xFFF1F0FF), Color(0xFFE3E9F7)],
-      glowA: Color(0x80A78BFA),
-      glowB: Color(0x7360A5FA),
-      whiteText: false,
-    ),
-    // exclusive
-    (
-      base: [Color(0xFFFFF2E8), Color(0xFFF2E6FF)],
-      glowA: Color(0x80FB923C),
-      glowB: Color(0x73C084FC),
-      whiteText: false,
-    ),
-    // vsp
-    (
-      base: [Color(0xFFE2B254), Color(0xFF8A5C14)],
-      glowA: Color(0x99FDE68A),
-      glowB: Color(0x80B45309),
-      whiteText: true,
-    ),
-    // vvsp
-    (
-      base: [Color(0xFF707885), Color(0xFF1E2229)],
-      glowA: Color(0x66CBD5E1),
-      glowB: Color(0x80475569),
-      whiteText: true,
-    ),
-    // xsp
-    (
-      base: [Color(0xFF14372D), Color(0xFF001400)],
-      glowA: Color(0x73A0F04B),
-      glowB: Color(0x5973D755),
-      whiteText: true,
-    ),
-  ];
-
-  /// Dark mode: the light tiers get a dark backdrop (their light one glared
-  /// on the dark page); the dark tiers are already dark.
-  static const List<List<Color>> _darkBase = [
-    [Color(0xFF221E33), Color(0xFF171A26)],
-    [Color(0xFF2A1F1A), Color(0xFF1F1A2B)],
-  ];
-
-  static const _tierInk = [Color(0xFF9333EA), Color(0xFFBA5820)];
-  static const _tierInkOnDark = [Color(0xFFC4A1FF), Color(0xFFF2A46C)];
-  static const _coins = ['classic', 'exclusive', 'vsp', 'vvsp', 'xsp'];
-
-  static int _index(String tier) => switch (tier.toLowerCase()) {
-    'exclusive' => 1,
-    'vsp' => 2,
-    'vvsp' => 3,
-    'xsp' => 4,
-    _ => 0, // newbie, classic
-  };
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.colors;
-    final darkTheme = Theme.of(context).brightness == Brightness.dark;
-    final summary = ref.watch(loyaltySummaryProvider).value;
-    final session = ref.watch(sessionProvider).value;
-    final member = session is SignedIn ? session.member : null;
-    final tier = summary?.tier ?? member?.tier ?? 'classic';
-    final tierLabel = summary?.tierLabel ?? member?.tierLabel ?? 'Classic';
-    final idx = _index(tier);
-    final palette = _light[idx];
-    final white = palette.whiteText;
-    final base = darkTheme && !white ? _darkBase[idx] : palette.base;
-    final ink = white ? Colors.white : c.ink;
-    final sub = white ? Colors.white.withValues(alpha: 0.8) : c.inkFaded;
-    final titleInk = white
-        ? Colors.white
-        : (darkTheme ? _tierInkOnDark[idx] : _tierInk[idx]);
-    final coin = 'assets/images/tiers/${_coins[idx]}.svg';
-
-    final inner = Padding(
-      padding: const EdgeInsets.fromLTRB(18, 16, 14, 16),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Tier Level',
-                  style: SureText.caption1(SureTypography.medium)
-                      .copyWith(color: sub),
-                ),
-                // Whole words; wraps only with large text.
-                WordFitText(
-                  '$tierLabel Member',
-                  style: SureText.featured3().copyWith(color: titleInk),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: SureSpace.x3),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                summary == null
-                    ? '—'
-                    : NumberFormat('#,##0').format(summary.points),
-                maxLines: 1,
-                style: SureText.body1(SureTypography.bold).copyWith(color: ink),
-              ),
-              Text(
-                'Points',
-                style: SureText.caption1(SureTypography.medium)
-                    .copyWith(color: sub),
-              ),
-            ],
-          ),
-          const SizedBox(width: SureSpace.x3),
-          SvgPicture.asset(
-            coin,
-            width: 44,
-            height: 44,
-            excludeFromSemantics: true,
-          ),
-        ],
-      ),
-    );
-
-    return Semantics(
-      button: true,
-      label:
-          '$tierLabel Member, '
-          '${summary == null ? '' : '${summary.points} points'}',
-      excludeSemantics: true,
-      child: PressScale(
-        scale: 0.985,
-        onTap: () => context.go(AppRoutes.profile),
-        child: ClipRRect(
-          borderRadius: SureRadius.all(SureRadius.xl2),
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: base,
-                    ),
-                  ),
-                ),
-              ),
-              // What the glass bends: two soft glows and a faint coin.
-              Positioned(
-                left: -50,
-                top: -70,
-                child: _Glow(color: palette.glowA, size: 200),
-              ),
-              Positioned(
-                right: -40,
-                bottom: -80,
-                child: _Glow(color: palette.glowB, size: 220),
-              ),
-              Positioned(
-                right: -26,
-                top: -30,
-                child: Opacity(
-                  opacity: 0.18,
-                  child: SvgPicture.asset(
-                    coin,
-                    width: 140,
-                    height: 140,
-                    excludeFromSemantics: true,
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(8),
-                child: GlassSurface(
-                  borderRadius: SureRadius.all(SureRadius.xl),
-                  shadow: false,
-                  tint: white
-                      ? Colors.white.withValues(alpha: 0.14)
-                      : (darkTheme
-                            ? Colors.white.withValues(alpha: 0.07)
-                            : Colors.white.withValues(alpha: 0.42)),
-                  solidColor: white
-                      ? Colors.black.withValues(alpha: 0.25)
-                      : c.raised,
-                  child: inner,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A soft round glow behind the tier glass.
-class _Glow extends StatelessWidget {
-  const _Glow({required this.color, required this.size});
-
-  final Color color;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: size,
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: RadialGradient(colors: [color, color.withValues(alpha: 0)]),
-      ),
-    ),
-  );
-}
+// ─── Benefits banner ─────────────────────────────────────────────────────
 
 class _RewardsBanner extends StatelessWidget {
   const _RewardsBanner();
@@ -717,7 +542,7 @@ class _RewardsBanner extends StatelessWidget {
     final c = context.colors;
     return PressScale(
       scale: 0.985,
-      semanticLabel: 'Rewards. Turn points into coupons, gear and services',
+      semanticLabel: 'Benefits. Turn points into coupons, gear and services',
       onTap: () => context.go(AppRoutes.rewards),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -749,7 +574,7 @@ class _RewardsBanner extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Rewards',
+                    'Benefits',
                     style: TextStyle(
                       fontFamily: SureTypography.fontFamily,
                       fontSize: 15,
@@ -780,37 +605,46 @@ class _WhatsNew extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final tiles = banners.take(3).toList();
+    final tiles = banners.take(5).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionHeader(
-          title: "What's New",
-          description: "Don't miss the new products",
+        const _Padded(
+          SectionHeader(
+            title: "What's New",
+            description: "Don't miss the new products",
+          ),
         ),
-        const SizedBox(height: SureSpace.x6),
-        SizedBox(
-          height: 156,
-          child: Row(
-            children: [
-              for (var i = 0; i < tiles.length; i++) ...[
-                if (i > 0) const SizedBox(width: 6),
-                Expanded(
-                  child: PressScale(
-                    semanticLabel: tiles[i].title ?? "What's new ${i + 1}",
-                    onTap: () => openLink(context, tiles[i].link),
-                    child: ClipRRect(
-                      borderRadius: SureRadius.all(SureRadius.large),
-                      child: ColoredBox(
-                        color: c.pageFaded,
-                        child: SureImage(tiles[i].imageUrl),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final tileW = ((constraints.maxWidth - 40 - 12) * 5 / 7)
+                .clamp(220.0, 380.0);
+            return _HorizontalRail(
+              gap: 12,
+              children: [
+                for (var i = 0; i < tiles.length; i++)
+                  SizedBox(
+                    width: tileW,
+                    child: AspectRatio(
+                      aspectRatio: 10 / 7,
+                      child: PressScale(
+                        scale: 0.97,
+                        semanticLabel:
+                            tiles[i].title ?? "What's new ${i + 1}",
+                        onTap: () => openLink(context, tiles[i].link),
+                        child: ClipRRect(
+                          borderRadius: SureRadius.all(SureRadius.large),
+                          child: ColoredBox(
+                            color: c.pageFaded,
+                            child: SureImage(tiles[i].imageUrl),
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
               ],
-            ],
-          ),
+            );
+          },
         ),
       ],
     );
@@ -848,15 +682,21 @@ class _FlashDeals extends StatelessWidget {
             ),
           ),
         ),
-        _HorizontalRail(
-          gap: 14,
-          children: [
-            for (final p in deals.items)
-              SizedBox(
-                width: SureSize.flashDealCard,
-                child: ProductCardTile(product: p),
-              ),
-          ],
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final cardW = ((constraints.maxWidth - 40 - 28) * 3 / 7)
+                .clamp(148.0, 210.0);
+            return _HorizontalRail(
+              gap: 14,
+              children: [
+                for (final p in deals.items)
+                  SizedBox(
+                    width: cardW,
+                    child: ProductCardTile(product: p),
+                  ),
+              ],
+            );
+          },
         ),
       ],
     );
@@ -886,121 +726,115 @@ class _HorizontalRail extends StatelessWidget {
   );
 }
 
-class _Stores extends StatelessWidget {
-  const _Stores({required this.vendors});
+/// Shop by Category (prototype `CATEGORIES`): 4-column grid with custom
+/// brand-colored SVG illustrations.
+class _Categories extends StatelessWidget {
+  const _Categories();
 
-  final List<VendorDto> vendors;
-
-  static String _count(int n) =>
-      n >= 1000 ? '${(n / 1000).toStringAsFixed(n >= 10000 ? 0 : 1)}k' : '$n';
+  static const _items = [
+    (
+      'phone',
+      'Phones',
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="20" y="8" width="24" height="48" rx="6" fill="#14372D"/><rect x="23" y="13" width="18" height="36" rx="3" fill="#A0F04B"/><rect x="28" y="10" width="8" height="2" rx="1" fill="#73D755"/><circle cx="32" cy="52.5" r="1.6" fill="#73D755"/></svg>',
+    ),
+    (
+      'watch',
+      'Watches',
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="24" y="4" width="16" height="14" rx="4" fill="#73D755"/><rect x="24" y="46" width="16" height="14" rx="4" fill="#73D755"/><rect x="17" y="16" width="30" height="32" rx="9" fill="#14372D"/><rect x="21" y="20" width="22" height="24" rx="6" fill="#A0F04B"/><path d="M32 26v6l4 3" stroke="#14372D" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="47" y="26" width="3" height="8" rx="1.5" fill="#14372D"/></svg>',
+    ),
+    (
+      'audio',
+      'Audio',
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M12 38V32a20 20 0 0 1 40 0v6" stroke="#14372D" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="8" y="34" width="13" height="20" rx="6" fill="#A0F04B"/><rect x="43" y="34" width="13" height="20" rx="6" fill="#A0F04B"/><rect x="13" y="39" width="4" height="10" rx="2" fill="#14372D"/><rect x="47" y="39" width="4" height="10" rx="2" fill="#14372D"/></svg>',
+    ),
+    (
+      'speaker',
+      'Speakers',
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="10" y="18" width="44" height="30" rx="15" fill="#73D755"/><rect x="14" y="22" width="36" height="22" rx="11" fill="#14372D"/><circle cx="24" cy="33" r="6" fill="#A0F04B"/><circle cx="40" cy="33" r="6" fill="#A0F04B"/><circle cx="24" cy="33" r="2.2" fill="#14372D"/><circle cx="40" cy="33" r="2.2" fill="#14372D"/></svg>',
+    ),
+    (
+      'power',
+      'Power',
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="16" y="10" width="32" height="46" rx="8" fill="#14372D"/><path d="M35 18L24 35h8l-3 13 11-17h-8z" fill="#A0F04B"/><rect x="26" y="6" width="12" height="5" rx="2" fill="#73D755"/></svg>',
+    ),
+    (
+      'case',
+      'Cases',
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="17" y="6" width="30" height="52" rx="9" fill="#73D755"/><rect x="21" y="10" width="22" height="44" rx="6" fill="#F4FFF3"/><rect x="23" y="12" width="14" height="14" rx="4" fill="#14372D"/><circle cx="27.5" cy="16.5" r="2.4" fill="#A0F04B"/><circle cx="32.5" cy="21.5" r="2.4" fill="#A0F04B"/></svg>',
+    ),
+    (
+      'laptop',
+      'Laptops',
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="12" y="12" width="40" height="28" rx="4" fill="#14372D"/><rect x="15" y="15" width="34" height="22" rx="2" fill="#A0F04B"/><path d="M6 44h52l-4 7H10z" fill="#73D755"/><rect x="27" y="44" width="10" height="2" rx="1" fill="#14372D"/></svg>',
+    ),
+    (
+      'mount',
+      'Mounts',
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="22" y="6" width="22" height="38" rx="5" fill="#14372D"/><rect x="25" y="10" width="16" height="30" rx="3" fill="#A0F04B"/><circle cx="33" cy="48" r="5" fill="#0F50F5"/><rect x="31" y="48" width="4" height="10" rx="2" fill="#14372D"/><rect x="20" y="56" width="26" height="4" rx="2" fill="#73D755"/></svg>',
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final cols = switch (WindowClass.of(context)) {
+      WindowClass.compact => 4,
+      WindowClass.medium => 4,
+      WindowClass.expanded => 8,
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Padded(
-          SectionHeader(
-            title: 'Shop by Store',
-            description: 'Multi-vendor official stores',
-            action: SureLink(
-              'See All',
-              onTap: () => context.push(AppRoutes.stores),
-            ),
+        SectionHeader(
+          title: 'Shop by Category',
+          description: 'Phones, audio, power and more',
+          action: SureLink(
+            'See All',
+            onTap: () => context.push(AppRoutes.products),
           ),
         ),
-        _HorizontalRail(
-          gap: 12,
+        const SizedBox(height: 14),
+        _Grid(
+          columns: cols,
+          rowGap: 12,
+          colGap: 10,
           children: [
-            for (final v in vendors)
+            for (final (id, label, svg) in _items)
               PressScale(
-                semanticLabel: '${v.name}, ${v.tagline}',
-                onTap: () => context.push(AppRoutes.store(v.id)),
-                child: Container(
-                  width: 200,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    borderRadius: SureRadius.all(SureRadius.large),
-                    border: Border.all(color: c.boxBorderFaded),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 44,
-                            height: 44,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: Color(
-                                parseApiColor(v.backgroundColor) ?? 0xFF14161B,
-                              ),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Text(
-                              v.initials,
-                              style: TextStyle(
-                                fontFamily: SureTypography.fontFamily,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w900,
-                                color: Color(
-                                  parseApiColor(v.color) ?? 0xFFFFFFFF,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Flexible(
-                                      child: Text(
-                                        v.name,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: SureText.body3(
-                                          SureTypography.bold,
-                                        ).copyWith(color: c.ink),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 4),
-                                    const Icon(
-                                      LucideIcons.badgeCheck,
-                                      size: 15,
-                                      color: SureBrand.electric,
-                                    ),
-                                  ],
-                                ),
-                                Text(
-                                  '${v.rating} ★ · ${plural(v.productCount, 'product', count: _count(v.productCount))}',
-                                  style: TextStyle(
-                                    fontFamily: SureTypography.fontFamily,
-                                    fontSize: 11,
-                                    color: c.inkFaded,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        v.tagline,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: SureText.caption1().copyWith(
-                          color: c.inkFaded,
-                          height: 1.4,
+                scale: 0.96,
+                semanticLabel: label,
+                onTap: () => context.push(AppRoutes.browse(category: id)),
+                child: Column(
+                  children: [
+                    AspectRatio(
+                      aspectRatio: 1,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: c.primaryFaded,
+                          borderRadius: SureRadius.all(SureRadius.larger),
+                        ),
+                        alignment: Alignment.center,
+                        child: FractionallySizedBox(
+                          widthFactor: 0.62,
+                          heightFactor: 0.62,
+                          child: SvgPicture.string(svg),
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: SureTypography.style(
+                        size: 11,
+                        height: 14 / 11,
+                        weight: FontWeight.w600,
+                        color: c.ink,
+                      ),
+                    ),
+                  ],
                 ),
               ),
           ],
@@ -1019,10 +853,11 @@ class _Brands extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final cols = switch (WindowClass.of(context)) {
-      WindowClass.compact => 3,
+      WindowClass.compact => 4,
       WindowClass.medium => 5,
-      WindowClass.expanded => 6,
+      WindowClass.expanded => 8,
     };
+    final visible = brands.take(8).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1037,31 +872,33 @@ class _Brands extends StatelessWidget {
         const SizedBox(height: 14),
         _Grid(
           columns: cols,
-          rowGap: 12,
-          colGap: 12,
+          rowGap: 10,
+          colGap: 10,
           children: [
-            for (final b in brands)
+            for (final b in visible)
               PressScale(
+                scale: 0.97,
                 semanticLabel: b.name,
                 onTap: () => context.push(
                   AppRoutes.browse(brand: b.id, brandName: b.name),
                 ),
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    vertical: 16,
-                    horizontal: 8,
+                    vertical: 12,
+                    horizontal: 4,
                   ),
                   decoration: BoxDecoration(
+                    color: c.raised,
                     borderRadius: SureRadius.all(SureRadius.large),
                     border: Border.all(color: c.boxBorderFaded),
                   ),
                   child: Column(
                     children: [
                       SizedBox(
-                        width: 64,
-                        height: 40,
+                        width: 48,
+                        height: 32,
                         child: ClipRRect(
-                          borderRadius: SureRadius.all(10),
+                          borderRadius: SureRadius.all(SureRadius.small),
                           child: SureImage(
                             b.logoUrl,
                             fit: BoxFit.contain,
@@ -1069,13 +906,16 @@ class _Brands extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(height: SureSpace.x2),
+                      const SizedBox(height: 6),
                       Text(
                         b.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: SureText.caption1(SureTypography.medium)
-                            .copyWith(color: c.ink),
+                        style: SureTypography.style(
+                          size: 11,
+                          weight: SureTypography.medium,
+                          color: c.ink,
+                        ),
                       ),
                     ],
                   ),
@@ -1094,17 +934,24 @@ class _BrandInitial extends StatelessWidget {
   final BrandDto brand;
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: Color(parseApiColor(brand.backgroundColor) ?? 0xFFF5F5F7),
-    child: Center(
-      child: Text(
-        brand.initial.isEmpty ? brand.name.substring(0, 1) : brand.initial,
-        style: SureText.featured3().copyWith(
-          color: Color(parseApiColor(brand.color) ?? 0xFF14161B),
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final bg = parseApiColor(brand.backgroundColor);
+    final fg = parseApiColor(brand.color);
+    // Brand colours from the API when set; theme tokens otherwise, so the
+    // fallback tile isn't a light block in dark mode.
+    return ColoredBox(
+      color: bg == null ? c.neutralFaded : Color(bg),
+      child: Center(
+        child: Text(
+          brand.initial.isEmpty ? brand.name.substring(0, 1) : brand.initial,
+          style: SureText.featured3().copyWith(
+            color: fg == null ? c.ink : Color(fg),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _ForYou extends ConsumerWidget {

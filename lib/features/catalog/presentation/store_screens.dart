@@ -122,13 +122,16 @@ class BrandsScreen extends ConsumerWidget {
                             SizedBox(
                               width: 64,
                               height: 40,
-                              child: ClipRRect(
-                                borderRadius: SureRadius.all(10),
-                                child: SureImage(
-                                  b.logoUrl,
-                                  fit: BoxFit.contain,
-                                ),
-                              ),
+                              // No logo: the prototype leaves the slot blank.
+                              child: b.logoUrl == null || b.logoUrl!.isEmpty
+                                  ? null
+                                  : ClipRRect(
+                                      borderRadius: SureRadius.all(10),
+                                      child: SureImage(
+                                        b.logoUrl,
+                                        fit: BoxFit.contain,
+                                      ),
+                                    ),
                             ),
                             const SizedBox(height: 8),
                             Text(

@@ -167,7 +167,7 @@ final class RequestedOrdersTabProvider
 }
 
 String _$requestedOrdersTabHash() =>
-    r'9f72131fd294c0b04e6c0136af538ece0872a96a';
+    r'18d8ec85003f27dce2b1780ed36bc649e6ab281d';
 
 /// Asks the Orders tab to show a tab ('all', 'unfulfilled', 'fulfilled',
 /// 'setup') next time it builds, e.g. Profile › Scheduled Home Services.

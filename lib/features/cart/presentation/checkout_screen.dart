@@ -546,7 +546,8 @@ class _PayWithPointsCard extends StatelessWidget {
       button: true,
       label: 'Pay with Points, $hint, not available yet',
       excludeSemantics: true,
-      child: GestureDetector(
+      child: PressScale(
+        scale: 0.98,
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.all(16),

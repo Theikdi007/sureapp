@@ -10,19 +10,22 @@ part of 'location_sheet.dart';
 // ignore_for_file: type=lint, type=warning
 /// The address the member picked in "Choose your location" (Home header or
 /// checkout). Null means the API's default (`home.deliverTo`, the quote's
-/// address). Cleared when another member signs in.
+/// address). Kept across launches; an address that is gone, or belongs to
+/// another member, falls back to the default.
 
 @ProviderFor(DeliveryAddress)
 final deliveryAddressProvider = DeliveryAddressProvider._();
 
 /// The address the member picked in "Choose your location" (Home header or
 /// checkout). Null means the API's default (`home.deliverTo`, the quote's
-/// address). Cleared when another member signs in.
+/// address). Kept across launches; an address that is gone, or belongs to
+/// another member, falls back to the default.
 final class DeliveryAddressProvider
     extends $NotifierProvider<DeliveryAddress, AddressDto?> {
   /// The address the member picked in "Choose your location" (Home header or
   /// checkout). Null means the API's default (`home.deliverTo`, the quote's
-  /// address). Cleared when another member signs in.
+  /// address). Kept across launches; an address that is gone, or belongs to
+  /// another member, falls back to the default.
   DeliveryAddressProvider._()
     : super(
         from: null,
@@ -50,11 +53,12 @@ final class DeliveryAddressProvider
   }
 }
 
-String _$deliveryAddressHash() => r'9d5bf76281dfa4ee817ffee739768e992d70f5d1';
+String _$deliveryAddressHash() => r'ec370f5ed213d74e4c277865995a6a1363d337f4';
 
 /// The address the member picked in "Choose your location" (Home header or
 /// checkout). Null means the API's default (`home.deliverTo`, the quote's
-/// address). Cleared when another member signs in.
+/// address). Kept across launches; an address that is gone, or belongs to
+/// another member, falls back to the default.
 
 abstract class _$DeliveryAddress extends $Notifier<AddressDto?> {
   AddressDto? build();

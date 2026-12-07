@@ -1,0 +1,95 @@
+﻿ID,Module,Feature,Test Case (EN),Test Case (MY),Precondition (EN),Precondition (MY),Steps (EN),Steps (MY),Expected Result (EN),Expected Result (MY),Priority,Type,Status
+ACC-01,Account Settings,Account settings,Open Account settings,Account settings ဖွင့်ခြင်း,Signed in,Login ဝင်ထား,1. Profile > Account & Security,1. Profile > Account & Security နှိပ်ပါ,"Shows Profile photo, Personal details (Full name, Phone, Email, Date of birth, State/Region, Township), Security (Change PIN) and My address","Profile photo၊ Personal details (Full name, Phone, Email, Date of birth, State/Region, Township)၊ Security (Change PIN) နှင့် My address များ ပြရမည်",High,Positive,Not run
+ACC-02,Account Settings,Personal details,Edit full name,အမည် ပြင်ဆင်ခြင်း,On Account settings,Account settings တွင်,"1. Change Full name
+2. Tap Save Changes
+3. Go back to Profile","1. Full name ကို ပြင်ပါ
+2. Save Changes နှိပ်ပါ
+3. Profile သို့ ပြန်သွားပါ",Toast 'Profile saved'; new name shows on Profile header (and in iSure app),'Profile saved' ပေါ်ပြီး Profile ခေါင်းစီးတွင် (iSure app တွင်လည်း) အမည်အသစ် ပြရမည်,High,Positive,Not run
+ACC-03,Account Settings,Personal details,Empty full name,အမည် အလွတ်ထားခြင်း,On Account settings,Account settings တွင်,"1. Clear Full name
+2. Tap Save Changes","1. Full name ကို ဖျက်ပါ
+2. Save Changes နှိပ်ပါ",Field error is shown; profile is not saved,Field error ပြရမည်၊ Profile မသိမ်းရ,Medium,Negative,Not run
+ACC-04,Account Settings,Personal details,Invalid email format,Email ပုံစံ မှားခြင်း,On Account settings,Account settings တွင်,"1. Enter 'abc@' in Email
+2. Tap Save Changes","1. Email တွင် 'abc@' ထည့်ပါ
+2. Save Changes နှိပ်ပါ",Field error under Email; not saved,Email အောက်တွင် error ပြပြီး မသိမ်းရ,Medium,Negative,Not run
+ACC-05,Account Settings,Personal details,Set date of birth,မွေးနေ့ သတ်မှတ်ခြင်း,On Account settings,Account settings တွင်,"1. Tap Date of birth
+2. Choose a date
+3. Tap Save Changes","1. Date of birth နှိပ်ပါ
+2. ရက်စွဲ ရွေးပါ
+3. Save Changes နှိပ်ပါ",Date saved and shown correctly; future dates cannot be selected,ရက်စွဲ သိမ်းပြီး မှန်ကန်စွာ ပြရမည်၊ အနာဂတ်ရက် ရွေးမရရ,Medium,Positive,Not run
+ACC-06,Account Settings,Personal details,Birthday greeting in birthday month,မွေးလတွင် မွေးနေ့ ဆုတောင်းစာ ပြခြင်း,Member's birthday is in the current month,Member ၏ မွေးနေ့သည် ယခုလ ဖြစ်,1. Open Profile,1. Profile ဖွင့်ပါ,'Happy birthday! 🎉' is shown; not shown in other months,'Happy birthday! 🎉' ပြရမည်၊ အခြားလများတွင် မပြရ,Low,Edge,Not run
+ACC-07,Account Settings,Personal details,Choose State/Region and Township,တိုင်း/ပြည်နယ် နှင့် မြို့နယ် ရွေးခြင်း,On Account settings,Account settings တွင်,"1. Select State / Region
+2. Select Township
+3. Save Changes","1. State / Region ရွေးပါ
+2. Township ရွေးပါ
+3. Save Changes နှိပ်ပါ",Township list matches the chosen region; values saved,ရွေးထားသော တိုင်းနှင့်ကိုက်ညီသည့် မြို့နယ်များသာ ပြရမည်၊ သိမ်းရမည်,Medium,Positive,Not run
+ACC-08,Account Settings,Personal details,Phone number cannot be changed,ဖုန်းနံပါတ် ပြောင်းမရခြင်း,On Account settings,Account settings တွင်,1. Tap the Phone field,1. Phone field ကို နှိပ်ပါ,"Field is read-only; hint 'To change your number, visit any SureStore branch.'","ပြင်မရ (read-only) ဖြစ်ပြီး 'To change your number, visit any SureStore branch.' ပြရမည်",Medium,Negative,Not run
+ACC-09,Account Settings,Profile photo,Upload profile photo,Profile ဓာတ်ပုံ တင်ခြင်း,On Account settings; JPEG/PNG under 5 MB,Account settings တွင်၊ 5 MB အောက် JPEG/PNG ပုံ,"1. Tap Add a photo / Change photo
+2. Pick from gallery or take a photo","1. Add a photo / Change photo နှိပ်ပါ
+2. Gallery မှရွေး သို့မဟုတ် ဓာတ်ပုံရိုက်ပါ",Toast 'Photo updated'; new photo on Account and Profile,'Photo updated' ပေါ်ပြီး Account နှင့် Profile တွင် ပုံအသစ် ပြရမည်,Medium,Positive,Not run
+ACC-10,Account Settings,Profile photo,Photo larger than 5 MB,5 MB ထက်ကြီးသော ဓာတ်ပုံ,Image file > 5 MB,5 MB ထက်ကြီးသော ပုံ,1. Choose the large image,1. ပုံကြီးကို ရွေးပါ,Error 'That file is too large. Photos can be up to 5 MB.' (unless app compresses it),'That file is too large. Photos can be up to 5 MB.' error ပြရမည် (app က ချုံ့ပေးလျှင် တင်နိုင်ရမည်),Low,Negative,Not run
+ACC-11,Account Settings,Profile photo,Camera / photo permission denied,Camera / Photo ခွင့်ပြုချက် ငြင်းခြင်း,Permission denied in phone settings,ဖုန်း Settings တွင် ခွင့်ပြုချက် ပိတ်ထား,1. Tap Change photo,1. Change photo နှိပ်ပါ,"Friendly message, no crash; user can open Settings",Crash မဖြစ်ဘဲ နားလည်လွယ်သော message ပြရမည်,Low,Negative,Not run
+ACC-12,Account Settings,Change PIN,Change PIN successfully,PIN အောင်မြင်စွာ ပြောင်းခြင်း,On Account settings,Account settings တွင်,"1. Tap Change PIN
+2. Enter Current PIN, New PIN and Confirm new PIN
+3. Tap Update PIN
+4. Log out and log in with the new PIN","1. Change PIN နှိပ်ပါ
+2. Current PIN၊ New PIN နှင့် Confirm new PIN ထည့်ပါ
+3. Update PIN နှိပ်ပါ
+4. Log out လုပ်ပြီး PIN အသစ်ဖြင့် ပြန်ဝင်ပါ","'PIN updated'; new PIN works, old PIN fails",'PIN updated' ပေါ်ရမည်၊ PIN အသစ် ရရမည်၊ PIN အဟောင်း မရရ,High,Positive,Not run
+ACC-13,Account Settings,Change PIN,Wrong current PIN,လက်ရှိ PIN မှားခြင်း,Change PIN sheet open,Change PIN ဖွင့်ထား,"1. Enter a wrong Current PIN
+2. Enter valid New / Confirm
+3. Tap Update PIN","1. Current PIN မှား ထည့်ပါ
+2. New / Confirm မှန်ထည့်ပါ
+3. Update PIN နှိပ်ပါ",Error 'Incorrect password. Try again.'; PIN not changed,'Incorrect password. Try again.' ပေါ်ပြီး PIN မပြောင်းရ,High,Negative,Not run
+ACC-14,Account Settings,Change PIN,New PIN same as current,PIN အသစ်သည် လက်ရှိ PIN နှင့် တူနေခြင်း,Change PIN sheet open,Change PIN ဖွင့်ထား,"1. Enter the current PIN in all three fields
+2. Tap Update PIN","1. အကွက် ၃ ကွက်လုံးတွင် လက်ရှိ PIN ထည့်ပါ
+2. Update PIN နှိပ်ပါ",Error 'New password must be different from the current one.','New password must be different from the current one.' error ပေါ်ရမည်,Medium,Negative,Not run
+ACC-15,Account Settings,Change PIN,New PIN and confirm mismatch,PIN အသစ်နှင့် Confirm မတူခြင်း,Change PIN sheet open,Change PIN ဖွင့်ထား,"1. Enter different New PIN and Confirm new PIN
+2. Tap Update PIN","1. New PIN နှင့် Confirm new PIN မတူအောင် ထည့်ပါ
+2. Update PIN နှိပ်ပါ",Mismatch error; PIN not changed,မကိုက်ညီကြောင်း error ပြပြီး PIN မပြောင်းရ,Medium,Negative,Not run
+ACC-16,Account Settings,Address,Add a new address,လိပ်စာအသစ် ထည့်ခြင်း,On Account settings,Account settings တွင်,"1. Tap Add address
+2. Fill Label, Address, City, Township (note optional)
+3. Tap Save Address","1. Add address နှိပ်ပါ
+2. Label၊ Address၊ City၊ Township ဖြည့်ပါ (note မဖြည့်လည်းရ)
+3. Save Address နှိပ်ပါ",Toast 'Address saved'; address appears in My address and at checkout,'Address saved' ပေါ်ပြီး My address နှင့် Checkout တွင် ပေါ်ရမည်,High,Positive,Not run
+ACC-17,Account Settings,Address,Add address with required fields empty,မဖြစ်မနေ ဖြည့်ရမည့်အကွက် အလွတ်ဖြင့် လိပ်စာထည့်ခြင်း,Add New Address sheet open,Add New Address ဖွင့်ထား,"1. Leave Address / Township empty
+2. Tap Save Address","1. Address / Township အလွတ်ထားပါ
+2. Save Address နှိပ်ပါ",Field errors shown; address not saved,Field error ပြပြီး မသိမ်းရ,Medium,Negative,Not run
+ACC-18,Account Settings,Address,Edit an address,လိပ်စာ ပြင်ဆင်ခြင်း,At least one saved address,လိပ်စာ အနည်းဆုံး ၁ ခု ရှိ,"1. Tap an address
+2. Change fields
+3. Tap Update Address","1. လိပ်စာကို နှိပ်ပါ
+2. ပြင်ပါ
+3. Update Address နှိပ်ပါ",Toast 'Address updated'; changes shown,'Address updated' ပေါ်ပြီး ပြင်ထားသည်များ ပြရမည်,Medium,Positive,Not run
+ACC-19,Account Settings,Address,Delete an address,လိပ်စာ ဖျက်ခြင်း,Two or more saved addresses,လိပ်စာ ၂ ခုနှင့်အထက် ရှိ,"1. Open an address
+2. Tap Delete address
+3. Confirm Delete","1. လိပ်စာ ဖွင့်ပါ
+2. Delete address နှိပ်ပါ
+3. Delete ဖြင့် အတည်ပြုပါ",'Delete this address?' dialog; after Delete toast 'Address removed','Delete this address?' ပေါ်ရမည်၊ Delete ပြီးလျှင် 'Address removed' ပေါ်ရမည်,Medium,Positive,Not run
+ACC-20,Account Settings,Address,Cannot delete the last address,နောက်ဆုံးလိပ်စာကို ဖျက်မရခြင်း,Only one saved address,လိပ်စာ ၁ ခုသာ ရှိ,1. Delete the only address,1. တစ်ခုတည်းသော လိပ်စာကို ဖျက်ပါ,Error 'Keep at least one saved address.'; address remains,'Keep at least one saved address.' ပေါ်ပြီး လိပ်စာ ကျန်နေရမည်,Medium,Negative,Not run
+ACC-21,Account Settings,Address,Maximum 10 addresses,လိပ်စာ အများဆုံး ၁၀ ခု,10 saved addresses,လိပ်စာ ၁၀ ခု ရှိပြီး,1. Try to add an 11th address,1. ၁၁ ခုမြောက် ထည့်ကြည့်ပါ,Message 'You can save up to 10 addresses. Remove one to add another.','You can save up to 10 addresses. Remove one to add another.' ပြရမည်,Low,Edge,Not run
+ACC-22,Account Settings,Address,Default address,Default လိပ်စာ သတ်မှတ်ခြင်း,Two or more addresses,လိပ်စာ ၂ ခုနှင့်အထက်,"1. Edit an address, tick 'Use as my default address', save
+2. Go to checkout (delivery)","1. လိပ်စာ ပြင်ပြီး 'Use as my default address' ကို အမှန်ခြစ်ကာ သိမ်းပါ
+2. Checkout (delivery) သို့ သွားပါ",That address is marked default and preselected at checkout,ထိုလိပ်စာ default ဖြစ်ပြီး Checkout တွင် ကြိုရွေးထားရမည်,Medium,Positive,Not run
+ACC-23,Account Settings,Payment,Set default payment method,Default ငွေပေးချေမှုနည်းလမ်း သတ်မှတ်ခြင်း,Signed in,Login ဝင်ထား,"1. Profile > Payment
+2. Tap a method (e.g. Pay at pickup)
+3. Go to checkout","1. Profile > Payment နှိပ်ပါ
+2. နည်းလမ်းတစ်ခု နှိပ်ပါ (ဥပမာ Pay at pickup)
+3. Checkout သို့ သွားပါ",'Default' badge moves to the tapped method; it is preselected at checkout; disabled methods (QR/bank) cannot be chosen,နှိပ်သောနည်းလမ်းတွင် 'Default' ပြပြီး Checkout တွင် ကြိုရွေးထားရမည်၊ disabled (QR/bank) ကို ရွေးမရရ,Medium,Positive,Not run
+ACC-24,Account Settings,Settings,Notification switch,Notification ဖွင့်/ပိတ်ခြင်း,Signed in,Login ဝင်ထား,"1. Profile > Notification > turn off
+2. Restart app
+3. Turn on again","1. Profile > Notification > ပိတ်ပါ
+2. App ပြန်ဖွင့်ပါ
+3. ပြန်ဖွင့်ပါ",Setting persists after restart; order updates/offers pushes follow the setting,App ပြန်ဖွင့်လည်း setting မပြောင်းရ၊ push များ setting အတိုင်း လာ/မလာ ဖြစ်ရမည်,Medium,Positive,Not run
+ACC-25,Account Settings,Settings,Appearance: Light / Dark / Same as my phone,Appearance: Light / Dark / Same as my phone,Signed in,Login ဝင်ထား,"1. Profile > Appearance
+2. Select Dark, then Light, then Same as my phone
+3. Change phone theme","1. Profile > Appearance နှိပ်ပါ
+2. Dark၊ Light၊ Same as my phone အလှည့်ကျ ရွေးပါ
+3. ဖုန်း theme ပြောင်းပါ",Theme changes instantly; text readable in both; 'Same as my phone' follows the phone,Theme ချက်ချင်း ပြောင်းရမည်၊ စာများ ဖတ်ရလွယ်ရမည်၊ 'Same as my phone' သည် ဖုန်း theme အတိုင်း ဖြစ်ရမည်,Low,Positive,Not run
+ACC-26,Account Settings,Settings,Language setting,ဘာသာစကား ရွေးချယ်ခြင်း,Signed in,Login ဝင်ထား,"1. Profile > Language
+2. Tap Myanmar","1. Profile > Language နှိပ်ပါ
+2. Myanmar နှိပ်ပါ",English is selected; Myanmar shows 'Myanmar language coming soon' (update when Myanmar is released),English ရွေးထားရမည်၊ Myanmar နှိပ်လျှင် 'Myanmar language coming soon' ပြရမည် (မြန်မာဘာသာ ထွက်လာလျှင် ပြင်ရန်),Low,Positive,Not run
+ACC-27,Account Settings,Settings,About & Legal pages,About & Legal စာမျက်နှာများ,Signed in,Login ဝင်ထား,"1. Profile > About & Legal
+2. Open Terms of Services, Privacy Policy, Return policy","1. Profile > About & Legal နှိပ်ပါ
+2. Terms of Services၊ Privacy Policy၊ Return policy ဖွင့်ပါ",Each page opens with content; app version shown,စာမျက်နှာတိုင်း content ဖြင့်ပွင့်ရမည်၊ app version ပြရမည်,Low,Positive,Not run
+ACC-28,Account Settings,Error handling,Save profile with no internet,အင်တာနက်မရှိဘဲ Profile သိမ်းခြင်း,Airplane mode on,Airplane mode ဖွင့်ထား,"1. Edit name
+2. Tap Save Changes","1. အမည် ပြင်ပါ
+2. Save Changes နှိပ်ပါ",'Something went wrong. Try again.'; edited text is kept; no crash,'Something went wrong. Try again.' ပေါ်ရမည်၊ ပြင်ထားသောစာ မပျောက်ရ၊ crash မဖြစ်ရ,Medium,Negative,Not run

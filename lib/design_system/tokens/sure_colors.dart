@@ -64,6 +64,7 @@ class SureColors extends ThemeExtension<SureColors> {
     required this.card,
     required this.descriptionPanel,
     required this.ratingBarTrack,
+    required this.starEmpty,
     required this.neutral,
     required this.boxBorder,
     required this.boxBorderFaded,
@@ -143,6 +144,11 @@ class SureColors extends ThemeExtension<SureColors> {
   /// dark track instead of the prototype's bright one.
   final Color ratingBarTrack;
 
+  /// Unfilled star of the "Rate this product" picker: a faint hairline
+  /// grey in light (prototype), a visible grey in dark so the tap targets
+  /// show on the dark card.
+  final Color starEmpty;
+
   /// `background-neutral`: switch track, sheet handle, stepper rail.
   final Color neutral;
 
@@ -216,6 +222,7 @@ class SureColors extends ThemeExtension<SureColors> {
     card: Color(0xFFFFFFFF),
     descriptionPanel: Color(0xFFF3F5F9),
     ratingBarTrack: Color(0xFFF0F0F2),
+    starEmpty: Color(0x1F000000),
   );
 
   static const dark = SureColors(
@@ -250,8 +257,10 @@ class SureColors extends ThemeExtension<SureColors> {
     warning: Color(0xFFF1C512),
     warningInk: Color(0xFFB4920C),
     warningFaded: Color(0xFF2C271F),
-    disabled: Color(0xFF1E212A),
-    disabledInk: Color(0xFF434959),
+    // Lifted from the page (#17191F) so a disabled button still reads as a
+    // button with a legible label in dark mode.
+    disabled: Color(0xFF292D37),
+    disabledInk: Color(0xFF6E7483),
     glassTint: Color(0xA6202228),
     glassRim: Color(0x40FFFFFF),
     scrim: Color(0x80000000),
@@ -259,21 +268,25 @@ class SureColors extends ThemeExtension<SureColors> {
     // Count badges and form errors: literal `rgb(226,44,44)`.
     badge: Color(0xFFE22C2C),
     onBadge: Color(0xFFFFFFFF),
-    // Points and mint are literal colours in the prototype with no dark
-    // override, so they look the same in dark mode.
+    // The prototype keeps its light points/mint tints in dark mode (no
+    // dark override). Dark tinted surfaces with bright inks read better.
     points: Color(0xFFEE9A00),
-    pointsInk: Color(0xFF9C4C00),
-    pointsFaded: Color(0xFFFFF3D8),
-    mintInk: Color(0xFF00783E),
-    mintFaded: Color(0xFFEBF9EF),
+    pointsInk: Color(0xFFF2B33D),
+    pointsFaded: Color(0xFF2E2716),
+    mintInk: Color(0xFF4FCB86),
+    mintFaded: Color(0xFF15291F),
     hero: Color(0xFF0E0F13),
     onHeroFaded: Color(0xFFAAAEB6),
     neutral: Color(0xFF494F60),
-    boxBorder: Color(0x1F000000),
-    boxBorderFaded: Color(0x14000000),
+    // The prototype keeps its black box rings in dark mode, where they
+    // vanish. Dark mode uses one light hairline for every card outline
+    // (regular and faded alike), so all cards look the same.
+    boxBorder: Color(0x24FFFFFF),
+    boxBorderFaded: Color(0x24FFFFFF),
     card: Color(0x0FFFFFFF),
     descriptionPanel: Color(0xFF262930),
     ratingBarTrack: Color(0xFF30343C),
+    starEmpty: Color(0x59FFFFFF),
   );
 
   @override
@@ -330,6 +343,7 @@ class SureColors extends ThemeExtension<SureColors> {
       card: l(card, other.card),
       descriptionPanel: l(descriptionPanel, other.descriptionPanel),
       ratingBarTrack: l(ratingBarTrack, other.ratingBarTrack),
+      starEmpty: l(starEmpty, other.starEmpty),
       neutral: l(neutral, other.neutral),
       boxBorder: l(boxBorder, other.boxBorder),
       boxBorderFaded: l(boxBorderFaded, other.boxBorderFaded),

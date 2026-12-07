@@ -20,6 +20,7 @@ import '../../../design_system/components/sure_button.dart';
 import '../../../design_system/components/sure_text_field.dart';
 import '../../../design_system/components/sure_toast.dart';
 import '../../../design_system/theme/app_theme.dart';
+import '../../../design_system/tokens/sure_colors.dart';
 import '../../../design_system/tokens/sure_metrics.dart';
 import '../../../design_system/tokens/sure_typography.dart';
 import '../../repairs/presentation/repairs_screen.dart' show LoadingBlock;
@@ -89,21 +90,6 @@ class _WarrantyScreenState extends ConsumerState<WarrantyScreen> {
       _planId = id;
       _key = null;
       _error = null;
-    });
-  }
-
-  /// From a plan sheet: pick the plan and bring the form into view.
-  void _claimFor(WarrantyPlanDto plan) {
-    _choosePlan(plan.id);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final ctx = _formKey.currentContext;
-      if (ctx != null && ctx.mounted) {
-        Scrollable.ensureVisible(
-          ctx,
-          duration: SureMotion.medium,
-          curve: Curves.easeOutCubic,
-        );
-      }
     });
   }
 
@@ -187,23 +173,27 @@ class _WarrantyScreenState extends ConsumerState<WarrantyScreen> {
       if (active.length == 1) _planId = active.single.id;
     }
 
-    final listPart = [..._plans(plans), ..._claims(claims)];
+    final listPart = [
+      const _HowWarrantyWorksCard(),
+      ..._plans(plans),
+      ..._claims(claims),
+    ];
     final formPart = _form(plans.value ?? const []);
 
     return LayoutBuilder(
       builder: (context, constraints) {
         if (useSplitLayout(context, constraints.maxWidth)) {
           return SplitPage(
-            title: 'TechVault Warranty',
-            subtitle: 'Coverage & protection plans',
+            title: 'My Warranty',
+            subtitle: 'TechVault coverage & protection plans',
             list: spaced(listPart, gap: _gap),
             detail: [formPart],
           );
         }
         return PageScaffold(
-          title: 'TechVault Warranty',
+          title: 'My Warranty',
           headerGap: 18,
-          subtitle: 'Coverage & protection plans',
+          subtitle: 'TechVault coverage & protection plans',
           onRefresh: () async {
             ref
               ..invalidate(warrantyPlansProvider)
@@ -243,16 +233,9 @@ class _WarrantyScreenState extends ConsumerState<WarrantyScreen> {
         ],
         AsyncData(:final value) => [
           for (final p in value)
-            TechVaultListCard(
-              plan: p.planName,
-              device: p.device,
-              expiry: p.expiryText,
-              active: p.active,
-              onTap: () => showPlanSheet(
-                context,
-                p,
-                onClaim: p.active ? () => _claimFor(p) : null,
-              ),
+            _WarrantyPlanCard(
+              plan: p,
+              onTap: () => context.push(AppRoutes.warrantyDetail, extra: p),
             ),
         ],
         AsyncError(:final error) when !plans.isLoading => [
@@ -446,13 +429,16 @@ class _PhotoField extends StatelessWidget {
           Positioned(
             top: 8,
             right: 8,
-            child: Material(
-              color: c.page.withValues(alpha: 0.9),
-              shape: const CircleBorder(),
-              child: IconButton(
-                tooltip: 'Remove photo',
-                onPressed: enabled ? onRemove : null,
-                icon: Icon(LucideIcons.x, size: 18, color: c.ink),
+            child: PressShrink(
+              scale: 0.9,
+              child: Material(
+                color: c.page.withValues(alpha: 0.9),
+                shape: const CircleBorder(),
+                child: IconButton(
+                  tooltip: 'Remove photo',
+                  onPressed: enabled ? onRemove : null,
+                  icon: Icon(LucideIcons.x, size: 18, color: c.ink),
+                ),
               ),
             ),
           ),
@@ -846,3 +832,268 @@ Future<void> showClaimSheet(BuildContext context, WarrantyClaimDto claim) =>
         },
       ),
     );
+
+/// "How your warranty works" 3-step green gradient card from `Sure App Final.html`.
+class _HowWarrantyWorksCard extends StatelessWidget {
+  const _HowWarrantyWorksCard();
+
+  static const _steps = [
+    (
+      '1',
+      'Auto-registered',
+      'Every device you buy from Sure is added here automatically, no paperwork needed.',
+    ),
+    (
+      '2',
+      'Report a fault',
+      'Tap your product, describe the issue and add a photo if you can.',
+    ),
+    (
+      '3',
+      'We fix or replace',
+      'We review within 24 hours, then repair or replace it with free pickup or at any store.',
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: SureRadius.all(SureRadius.larger),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: dark
+              ? const [Color(0xFF1A2C23), Color(0xFF14241C)]
+              : const [Color(0xFFF2FCE6), Color(0xFFD6F5B2)],
+        ),
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            right: -22,
+            top: -22,
+            child: Container(
+              width: 96,
+              height: 96,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: SureBrand.neon.withValues(alpha: dark ? 0.14 : 0.35),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'How your warranty works',
+                  style: SureTypography.style(
+                    size: 17,
+                    weight: SureTypography.bold,
+                    color: dark ? Colors.white : SureBrand.darkGreen,
+                  ),
+                ),
+                Text(
+                  'Covered from the day you buy',
+                  style: SureTypography.style(
+                    size: 12,
+                    color: dark
+                        ? Colors.white.withValues(alpha: 0.7)
+                        : SureBrand.darkGreen.withValues(alpha: 0.7),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                for (var i = 0; i < _steps.length; i++) ...[
+                  if (i > 0) const SizedBox(height: 14),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 26,
+                        height: 26,
+                        decoration: BoxDecoration(
+                          color: SureBrand.darkGreen,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: dark
+                                ? const Color(0xFF20382B)
+                                : const Color(0xFFE8FAD2),
+                            width: 3,
+                          ),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          _steps[i].$1,
+                          style: SureTypography.style(
+                            size: 11,
+                            weight: SureTypography.black,
+                            color: SureBrand.neon,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _steps[i].$2,
+                              style: SureTypography.style(
+                                size: 13.5,
+                                weight: SureTypography.bold,
+                                color:
+                                    dark ? Colors.white : SureBrand.darkGreen,
+                              ),
+                            ),
+                            const SizedBox(height: 1),
+                            Text(
+                              _steps[i].$3,
+                              style: SureTypography.style(
+                                size: 12,
+                                height: 17 / 12,
+                                color: dark
+                                    ? Colors.white.withValues(alpha: 0.72)
+                                    : SureBrand.darkGreen
+                                          .withValues(alpha: 0.72),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Updated warranty plan card from `Sure App Final.html` with shield badge,
+/// bold expiry countdown, and 6px coverage progress bar.
+class _WarrantyPlanCard extends StatelessWidget {
+  const _WarrantyPlanCard({required this.plan, required this.onTap});
+
+  final WarrantyPlanDto plan;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final active = plan.active;
+    return PressScale(
+      scale: 0.985,
+      semanticLabel: '${plan.device}, ${plan.planName}, ${plan.expiryText}',
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: c.raised,
+          borderRadius: SureRadius.all(SureRadius.larger),
+          border: Border.all(color: c.boxBorderFaded),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: active ? SureBrand.neon : c.neutralFaded,
+                borderRadius: SureRadius.all(SureRadius.medium),
+              ),
+              child: Icon(
+                LucideIcons.shieldCheck,
+                size: 20,
+                color: active ? SureBrand.darkGreen : c.inkFaded,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          plan.device,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: SureTypography.style(
+                            size: 15,
+                            weight: SureTypography.bold,
+                            color: c.ink,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Icon(
+                        LucideIcons.chevronRight,
+                        size: 16,
+                        color: c.inkFaded,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          plan.planName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: SureTypography.style(
+                            size: 12.5,
+                            color: c.inkFaded,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        plan.expiryText,
+                        style: SureTypography.style(
+                          size: active ? 16 : 13,
+                          weight: SureTypography.black,
+                          color: active ? c.primaryInk : c.inkFaded,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  ClipRRect(
+                    borderRadius: SureRadius.all(SureRadius.pill),
+                    child: Container(
+                      height: 6,
+                      color: active ? c.primaryFaded : c.neutralFaded,
+                      alignment: Alignment.centerLeft,
+                      child: active
+                          ? FractionallySizedBox(
+                              widthFactor: 0.41,
+                              child: Container(
+                                decoration: const BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [SureBrand.neon, SureBrand.fresh],
+                                  ),
+                                ),
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -154,12 +154,10 @@ class MockProfileRepository implements ProfileRepository {
         'currentPassword',
       );
     }
-    if (newPassword.length < 8 ||
-        !newPassword.contains(RegExp('[A-Za-z]')) ||
-        !newPassword.contains(RegExp(r'\d'))) {
+    if (!RegExp(r'^\d{6}$').hasMatch(newPassword)) {
       throw _fields(
         'mobile.password_weak',
-        'Use at least 8 characters with a letter and a number.',
+        'Use a 6-digit PIN, numbers only.',
         'newPassword',
       );
     }

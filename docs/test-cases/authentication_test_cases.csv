@@ -1,0 +1,96 @@
+﻿ID,Module,Feature,Test Case (EN),Test Case (MY),Precondition (EN),Precondition (MY),Steps (EN),Steps (MY),Expected Result (EN),Expected Result (MY),Priority,Type,Status
+AUTH-01,Authentication,Onboarding,First launch shows onboarding slides,ပထမဆုံးဖွင့်ချိန်တွင် Onboarding slide များ ပြသခြင်း,"Fresh install, not signed in",App အသစ်တင်ထားပြီး အကောင့်မဝင်ရသေး,"1. Open the app
+2. Swipe / tap Next through every slide
+3. Tap Get Started","1. App ကိုဖွင့်ပါ
+2. Slide တစ်ခုချင်းစီကို Next နှိပ်၍ ကြည့်ပါ
+3. Get Started ကိုနှိပ်ပါ",Slides show in order; Get Started opens 'Log in with your phone' screen,Slide များ အစဉ်လိုက်ပေါ်ပြီး Get Started နှိပ်လျှင် 'Log in with your phone' စာမျက်နှာသို့ ရောက်ရမည်,Medium,Positive,Not run
+AUTH-02,Authentication,Onboarding,Skip onboarding,Onboarding ကို Skip လုပ်ခြင်း,Fresh install,App အသစ်တင်ထား,"1. Open the app
+2. Tap Skip on the first slide","1. App ကိုဖွင့်ပါ
+2. ပထမ slide တွင် Skip ကိုနှိပ်ပါ",Phone login screen opens directly; onboarding not shown again on next launch,ဖုန်းနံပါတ်ဖြင့် Login စာမျက်နှာသို့ တိုက်ရိုက်ရောက်ပြီး နောက်တစ်ကြိမ်ဖွင့်လျှင် Onboarding ထပ်မပေါ်ရ,Low,Positive,Not run
+AUTH-03,Authentication,Phone number,Continue is disabled for a too-short number,ဖုန်းနံပါတ် တိုလွန်းပါက Continue နှိပ်မရခြင်း,On phone login screen,ဖုန်းနံပါတ် Login စာမျက်နှာတွင် ရှိနေ,1. Enter fewer than 7 digits after +95,1. +95 နောက်တွင် ဂဏန်း ၇ လုံးအောက် ထည့်ပါ,Continue button stays disabled,Continue ခလုတ် နှိပ်၍မရ (disabled) ဖြစ်နေရမည်,High,Negative,Not run
+AUTH-04,Authentication,Phone number,Leading 0 is ignored and max 10 digits,ရှေ့ဆုံး 0 ကို လက်မခံခြင်းနှင့် အများဆုံး ဂဏန်း ၁၀ လုံးသာ ထည့်နိုင်ခြင်း,On phone login screen,ဖုန်းနံပါတ် Login စာမျက်နှာတွင် ရှိနေ,"1. Type 0 as the first digit
+2. Type more than 10 digits
+3. Tap backspace","1. ပထမဂဏန်းအဖြစ် 0 ရိုက်ပါ
+2. ဂဏန်း ၁၀ လုံးထက်ပို၍ ရိုက်ပါ
+3. Backspace နှိပ်ပါ",First 0 is not added; input stops at 10 digits; number is grouped like 9 776 000 000; backspace removes last digit,ရှေ့ဆုံး 0 မဝင်ရ၊ ဂဏန်း ၁၀ လုံးတွင် ရပ်ရမည်၊ 9 776 000 000 ပုံစံဖြင့် ပြရမည်၊ Backspace သည် နောက်ဆုံးဂဏန်းကို ဖျက်ရမည်,Medium,Edge,Not run
+AUTH-05,Authentication,Phone number,Invalid (non-Myanmar) mobile number,မြန်မာဖုန်းနံပါတ် မဟုတ်သော နံပါတ် ထည့်ခြင်း,On phone login screen,ဖုန်းနံပါတ် Login စာမျက်နှာတွင် ရှိနေ,"1. Enter an invalid number, e.g. 1234567
+2. Tap Continue","1. မှားသောနံပါတ် ဥပမာ 1234567 ထည့်ပါ
+2. Continue နှိပ်ပါ","Error: 'Enter a Myanmar mobile number, like 09 7xx xxx xxx.'; box border turns red","'Enter a Myanmar mobile number, like 09 7xx xxx xxx.' error ပေါ်ပြီး box အနားသတ် အနီရောင်ဖြစ်ရမည်",High,Negative,Not run
+AUTH-06,Authentication,Login,Registered member goes to Enter PIN,အကောင့်ရှိပြီးသား member သည် PIN ထည့်ရန် စာမျက်နှာသို့ ရောက်ခြင်း,Phone is a registered iSure member with a PIN,iSure တွင် PIN ဖြင့် register ပြီးသား ဖုန်းနံပါတ်,"1. Enter the registered number
+2. Tap Continue","1. Register ပြီးသား နံပါတ်ကို ထည့်ပါ
+2. Continue နှိပ်ပါ",'Welcome back' / 'Enter your PIN' screen opens; no OTP is sent,'Welcome back' / 'Enter your PIN' စာမျက်နှာ ပေါ်ရမည်၊ OTP မပို့ရ,High,Positive,Not run
+AUTH-07,Authentication,Login,Log in with the correct PIN,မှန်ကန်သော PIN ဖြင့် Login ဝင်ခြင်း,On Enter PIN screen,Enter PIN စာမျက်နှာတွင် ရှိနေ,"1. Enter the correct 6-digit PIN
+2. Tap Log in","1. မှန်ကန်သော ဂဏန်း ၆ လုံး PIN ထည့်ပါ
+2. Log in နှိပ်ပါ",Member is signed in and lands on Home; name and tier appear on Profile,Login အောင်မြင်ပြီး Home သို့ရောက်ရမည်၊ Profile တွင် အမည်နှင့် Tier ပြရမည်,High,Positive,Not run
+AUTH-08,Authentication,Login,Log in with a wrong PIN,မှားယွင်းသော PIN ဖြင့် Login ဝင်ခြင်း,On Enter PIN screen,Enter PIN စာမျက်နှာတွင် ရှိနေ,"1. Enter a wrong 6-digit PIN
+2. Tap Log in","1. မှားသော PIN ထည့်ပါ
+2. Log in နှိပ်ပါ",Error 'Incorrect password. Try again.'; user stays on the screen,'Incorrect password. Try again.' error ပေါ်ပြီး ထိုစာမျက်နှာတွင်ပဲ ဆက်ရှိနေရမည်,High,Negative,Not run
+AUTH-09,Authentication,Sign up / OTP,New number receives OTP,နံပါတ်အသစ်ဖြင့် OTP ရရှိခြင်း,Number is not registered (or has no PIN yet),Register မလုပ်ရသေးသော (PIN မရှိသေးသော) နံပါတ်,"1. Enter the new number
+2. Tap Continue","1. နံပါတ်အသစ် ထည့်ပါ
+2. Continue နှိပ်ပါ",SMS with a 6-digit code is received; 'Verify your number' screen opens with a Resend countdown,ဂဏန်း ၆ လုံး SMS ကုဒ် ရောက်လာပြီး 'Verify your number' စာမျက်နှာနှင့် Resend countdown ပေါ်ရမည်,High,Positive,Not run
+AUTH-10,Authentication,Sign up / OTP,Correct OTP verifies automatically,OTP မှန်ကန်ပါက အလိုအလျောက် Verify ဖြစ်ခြင်း,On Verify your number screen,Verify your number စာမျက်နှာတွင် ရှိနေ,1. Type the 6-digit code from SMS,1. SMS မှ ဂဏန်း ၆ လုံးကုဒ် ရိုက်ပါ,Code verifies on the 6th digit (no extra tap) and 'Create a PIN' screen opens,၆ လုံးမြောက် ရိုက်ပြီးသည်နှင့် အလိုအလျောက် verify ဖြစ်ပြီး 'Create a PIN' စာမျက်နှာ ပေါ်ရမည်,High,Positive,Not run
+AUTH-11,Authentication,Sign up / OTP,Wrong OTP,OTP မှားယွင်းခြင်း,On Verify your number screen,Verify your number စာမျက်နှာတွင် ရှိနေ,1. Type a wrong 6-digit code,1. မှားသော ကုဒ် ၆ လုံး ရိုက်ပါ,Error 'That code isn't right. Check the SMS and try again.','That code isn't right. Check the SMS and try again.' error ပေါ်ရမည်,High,Negative,Not run
+AUTH-12,Authentication,Sign up / OTP,Expired OTP,သက်တမ်းကုန်သွားသော OTP,OTP received but not used until it expired,OTP ရပြီး သက်တမ်းကုန်သည်အထိ မသုံးဘဲ ထားခဲ့,1. Type the old code,1. ကုဒ်အဟောင်းကို ရိုက်ပါ,Error 'That code has expired. Ask for a new one.','That code has expired. Ask for a new one.' error ပေါ်ရမည်,Medium,Negative,Not run
+AUTH-13,Authentication,Sign up / OTP,Resend OTP after countdown,Countdown ပြီးမှ OTP ပြန်ပို့ခြင်း,On Verify your number screen,Verify your number စာမျက်နှာတွင် ရှိနေ,"1. Try to tap Resend while 'Resend in Ns' shows
+2. Wait for countdown to end
+3. Tap Resend","1. 'Resend in Ns' ပြနေစဉ် Resend နှိပ်ကြည့်ပါ
+2. Countdown ပြီးသည်အထိ စောင့်ပါ
+3. Resend နှိပ်ပါ","Resend is disabled during countdown; after it, 'Sending…' then 'A new code is on its way' and a new SMS arrives",Countdown အတွင်း နှိပ်မရရ၊ ပြီးနောက် 'Sending…' → 'A new code is on its way' ပေါ်ပြီး SMS အသစ်ရောက်ရမည်,Medium,Positive,Not run
+AUTH-14,Authentication,Sign up / OTP,Daily OTP limit reached,တစ်ရက်အတွက် OTP ကန့်သတ်ချက် ပြည့်ခြင်း,Many OTPs already requested today for this number,ယနေ့ ထိုနံပါတ်အတွက် OTP အကြိမ်များစွာ တောင်းပြီး,1. Request another OTP (Continue or Resend),1. OTP ထပ်တောင်းပါ (Continue သို့မဟုတ် Resend),Error 'That's the most codes for today. Try again tomorrow.','That's the most codes for today. Try again tomorrow.' error ပေါ်ရမည်,Low,Negative,Not run
+AUTH-15,Authentication,Create PIN,Create PIN button disabled until both fields valid,PIN နှစ်ကွက်လုံး မပြည့်မချင်း Create PIN ခလုတ် နှိပ်မရခြင်း,On Create a PIN screen,Create a PIN စာမျက်နှာတွင် ရှိနေ,"1. Enter 5 digits in New PIN
+2. Try letters / symbols
+3. Enter 6 digits in both fields","1. New PIN တွင် ဂဏန်း ၅ လုံး ထည့်ပါ
+2. စာလုံး/သင်္ကေတ ရိုက်ကြည့်ပါ
+3. နှစ်ကွက်လုံးတွင် ဂဏန်း ၆ လုံးစီ ထည့်ပါ",Only digits accepted; button enabled only when both fields have 6 digits,ဂဏန်းသာ လက်ခံရမည်၊ နှစ်ကွက်လုံး ၆ လုံးပြည့်မှ ခလုတ် နှိပ်လို့ရရမည်,High,Negative,Not run
+AUTH-16,Authentication,Create PIN,PIN and Confirm PIN do not match,PIN နှင့် Confirm PIN မတူညီခြင်း,On Create a PIN screen,Create a PIN စာမျက်နှာတွင် ရှိနေ,"1. Enter 123456 as New PIN
+2. Enter 654321 as Confirm PIN
+3. Tap Create PIN","1. New PIN တွင် 123456 ထည့်ပါ
+2. Confirm PIN တွင် 654321 ထည့်ပါ
+3. Create PIN နှိပ်ပါ",Error 'PINs don't match'; account not created,'PINs don't match' error ပေါ်ပြီး အကောင့် မဖန်တီးရ,High,Negative,Not run
+AUTH-17,Authentication,Create PIN,Create PIN and sign in (new member),PIN အသစ်ဖန်တီးပြီး Login ဝင်ခြင်း (Member အသစ်),OTP verified for a new number,နံပါတ်အသစ်အတွက် OTP verify ပြီး,"1. Enter the same 6-digit PIN twice
+2. Tap Create PIN
+3. Log out, then log in with phone + new PIN","1. တူညီသော PIN ၆ လုံးကို နှစ်ကြိမ် ထည့်ပါ
+2. Create PIN နှိပ်ပါ
+3. Log out လုပ်ပြီး ဖုန်း + PIN အသစ်ဖြင့် ပြန်ဝင်ပါ","Toast 'PIN created — next login is just phone + PIN, no OTP'; user lands on Home; next login asks only PIN","'PIN created — next login is just phone + PIN, no OTP' ပေါ်ပြီး Home ရောက်ရမည်၊ နောက်တစ်ကြိမ် PIN သာ တောင်းရမည်",High,Positive,Not run
+AUTH-18,Authentication,Forgot PIN,Reset a forgotten PIN,မေ့သွားသော PIN ကို ပြန်လည်သတ်မှတ်ခြင်း,Registered member on Enter PIN screen,Register ပြီးသား member၊ Enter PIN စာမျက်နှာတွင်,"1. Tap Forgot PIN?
+2. Enter the OTP from SMS
+3. Set a new 6-digit PIN twice and tap Save PIN
+4. Log in with the new PIN","1. Forgot PIN? နှိပ်ပါ
+2. SMS မှ OTP ထည့်ပါ
+3. PIN အသစ် ၆ လုံးကို နှစ်ကြိမ်ထည့်ပြီး Save PIN နှိပ်ပါ
+4. PIN အသစ်ဖြင့် Login ဝင်ပါ",'Sending code…' then OTP screen; after save 'PIN updated — log in with your phone and new PIN'; old PIN no longer works (also in iSure app),'Sending code…' → OTP စာမျက်နှာ၊ သိမ်းပြီးနောက် 'PIN updated — log in with your phone and new PIN' ပေါ်ရမည်၊ PIN အဟောင်း (iSure app တွင်လည်း) မရတော့ရ,High,Positive,Not run
+AUTH-19,Authentication,Create PIN,OTP ticket expires on Create PIN screen,Create PIN စာမျက်နှာတွင် ကြာလွန်း၍ ticket သက်တမ်းကုန်ခြင်း,"OTP verified, then waited more than 10 minutes",OTP verify ပြီး ၁၀ မိနစ်ထက်ပို စောင့်ခဲ့,"1. Enter PIN twice
+2. Tap Create PIN / Save PIN","1. PIN နှစ်ကြိမ် ထည့်ပါ
+2. Create PIN / Save PIN နှိပ်ပါ",Error 'That code has expired. Ask for a new one.' and user is sent back to request a new code,'That code has expired. Ask for a new one.' error ပေါ်ပြီး ကုဒ်အသစ် ပြန်တောင်းရန် ပို့ပေးရမည်,Low,Edge,Not run
+AUTH-20,Authentication,Session,Stay signed in after app restart,App ပိတ်ပြီး ပြန်ဖွင့်လျှင် Login ဆက်ရှိနေခြင်း,Signed in,Login ဝင်ထားပြီး,"1. Force close the app
+2. Open the app again","1. App ကို အပြီးပိတ်ပါ
+2. ပြန်ဖွင့်ပါ",Home opens without asking phone / PIN again,ဖုန်း/PIN ထပ်မတောင်းဘဲ Home ပေါ်ရမည်,High,Positive,Not run
+AUTH-21,Authentication,Session,Expired access token refreshes silently,Access token သက်တမ်းကုန်လျှင် အလိုအလျောက် refresh ဖြစ်ခြင်း,Signed in; leave app idle more than 15 minutes,Login ဝင်ထားပြီး ၁၅ မိနစ်ထက်ပို မသုံးဘဲ ထား,"1. Return to the app
+2. Open Orders / Rewards / Profile","1. App သို့ ပြန်လာပါ
+2. Orders / Rewards / Profile ဖွင့်ပါ","Data loads normally; no sign-in screen, no error",ဒေတာ ပုံမှန်တက်ရမည်၊ Login စာမျက်နှာ သို့မဟုတ် error မပေါ်ရ,High,Edge,Not run
+AUTH-22,Authentication,Session,Signed out from another device / refresh invalid,အခြားစက်မှ signed out ဖြစ်ခြင်း / refresh token မမှန်ခြင်း,Same account signed in on more than 5 devices (oldest gets signed out),တူညီသောအကောင့်ကို စက် ၅ လုံးထက်ပို၍ ဝင်ထား (အဟောင်းဆုံး signed out ဖြစ်),"1. On the oldest device, open any member screen",1. အဟောင်းဆုံးစက်တွင် member စာမျက်နှာ တစ်ခုခု ဖွင့်ပါ,User is taken to phone sign-in with 'You were signed out on this device. Sign in again.' (or 'Your sign-in expired…'),'You were signed out on this device. Sign in again.' ဖြင့် ဖုန်း Login စာမျက်နှာသို့ ရောက်ရမည်,Medium,Negative,Not run
+AUTH-23,Authentication,Logout,Log out with confirmation,အတည်ပြုပြီး Log out လုပ်ခြင်း,"Signed in, on Profile",Login ဝင်ထားပြီး Profile တွင်,"1. Tap Log out
+2. Tap Cancel
+3. Tap Log out again and confirm
+4. Press Android back","1. Log out နှိပ်ပါ
+2. Cancel နှိပ်ပါ
+3. Log out ကို ထပ်နှိပ်ပြီး အတည်ပြုပါ
+4. Android back နှိပ်ပါ",'Log out?' dialog; Cancel keeps session; confirm opens phone login; back does not return to member screens; push stops,'Log out?' dialog ပေါ်ရမည်၊ Cancel ဆိုလျှင် ဆက်ရှိ၊ အတည်ပြုလျှင် Login စာမျက်နှာသို့ ရောက်ပြီး back နှိပ်၍ member စာမျက်နှာ ပြန်မရောက်ရ၊ push မလာတော့ရ,High,Positive,Not run
+AUTH-24,Authentication,App Lock,Turn on App Lock,App Lock ဖွင့်ခြင်း,Device has Face ID / fingerprint / screen lock set,ဖုန်းတွင် Face ID / လက်ဗွေ / screen lock သတ်မှတ်ထား,"1. Profile > App Lock > turn on
+2. Verify with biometrics
+3. Force close and reopen app","1. Profile > App Lock > ဖွင့်ပါ
+2. Biometric ဖြင့် အတည်ပြုပါ
+3. App ကိုပိတ်ပြီး ပြန်ဖွင့်ပါ",'Sure is locked' screen appears at launch; Unlock with Face ID / fingerprint opens the app,ဖွင့်ချိန်တွင် 'Sure is locked' ပေါ်ပြီး Face ID / လက်ဗွေဖြင့် Unlock လုပ်မှ app ဝင်ရမည်,High,Positive,Not run
+AUTH-25,Authentication,App Lock,Relock after 1+ minute in background (AU-12),Background တွင် ၁ မိနစ်ကျော်ပါက ပြန် Lock ဖြစ်ခြင်း (AU-12),App Lock is on,App Lock ဖွင့်ထား,"1. Send app to background for < 1 minute, return
+2. Send app to background for > 1 minute, return","1. App ကို ၁ မိနစ်အောက် background ထားပြီး ပြန်လာပါ
+2. ၁ မိနစ်ကျော် background ထားပြီး ပြန်လာပါ",< 1 min: no lock; > 1 min: lock screen asks again,၁ မိနစ်အောက် - Lock မတောင်းရ၊ ၁ မိနစ်ကျော် - Lock ပြန်တောင်းရမည်,Medium,Edge,Not run
+AUTH-26,Authentication,App Lock,Unlock with PIN fallback,Biometric မရလျှင် PIN ဖြင့် ဝင်ခြင်း,App Lock on; lock screen showing,App Lock ဖွင့်ထားပြီး Lock စာမျက်နှာ ပေါ်နေ,"1. Cancel biometric prompt
+2. Tap Sign in with PIN
+3. Enter correct PIN","1. Biometric prompt ကို Cancel လုပ်ပါ
+2. Sign in with PIN နှိပ်ပါ
+3. PIN မှန် ထည့်ပါ",App unlocks after correct PIN; wrong PIN shows an error,PIN မှန်လျှင် app ပွင့်ရမည်၊ PIN မှားလျှင် error ပြရမည်,Medium,Positive,Not run
+AUTH-27,Authentication,App Lock,App Lock without device screen lock,ဖုန်းတွင် screen lock မရှိဘဲ App Lock ဖွင့်ခြင်း,Device has no screen lock / biometrics,ဖုန်းတွင် screen lock / biometric မသတ်မှတ်ထား,1. Profile > App Lock > turn on,1. Profile > App Lock > ဖွင့်ကြည့်ပါ,"Message 'Set up a screen lock, Face ID or fingerprint on your phone first'; toggle stays off","'Set up a screen lock, Face ID or fingerprint on your phone first' ပေါ်ပြီး toggle off အတိုင်းရှိရမည်",Low,Negative,Not run
+AUTH-28,Authentication,Error handling,No internet on sign-in,Login ဝင်စဉ် အင်တာနက် မရှိခြင်း,Airplane mode on,Airplane mode ဖွင့်ထား,"1. Enter a valid number
+2. Tap Continue","1. နံပါတ်မှန် ထည့်ပါ
+2. Continue နှိပ်ပါ",Error 'Something went wrong. Try again.'; app does not crash; works after network is back,'Something went wrong. Try again.' ပေါ်ရမည်၊ app crash မဖြစ်ရ၊ အင်တာနက်ပြန်ရလျှင် အလုပ်လုပ်ရမည်,Medium,Negative,Not run
+AUTH-29,Authentication,Error handling,Force update screen,App version အဟောင်းဖြစ်၍ Update လုပ်ခိုင်းခြင်း,Old app version below server minimum,Server ၏ အနည်းဆုံး version အောက် app အဟောင်း,1. Open the app,1. App ကို ဖွင့်ပါ,'Update required' screen with store link; app cannot be used until updated,'Update required' စာမျက်နှာ ပေါ်ပြီး update မလုပ်မချင်း သုံးမရရ,Low,Negative,Not run

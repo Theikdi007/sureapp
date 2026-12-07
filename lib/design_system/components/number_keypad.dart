@@ -124,6 +124,7 @@ class _KeyState extends State<_Key> {
           borderRadius: SureRadius.all(SureRadius.medium),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
+            highlightColor: Colors.transparent,
             onTap: widget.enabled ? widget.onTap : null,
             onHighlightChanged: (v) => setState(() => _down = v),
             child: SizedBox(

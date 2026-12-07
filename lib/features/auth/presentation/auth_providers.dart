@@ -64,6 +64,20 @@ class Session extends _$Session {
     ref.read(signInFlowProvider.notifier).clear();
   }
 
+  /// Keeps the tokens from a PIN re-check (`POST auth/login`, see
+  /// `confirmWithPin`): same member, so the session and router stay as
+  /// they are.
+  Future<void> reauthenticated(AuthTokensDto tokens) async {
+    final storage = ref.read(tokenStorageProvider);
+    await storage.save(
+      AuthTokens(
+        accessToken: tokens.accessToken,
+        refreshToken: tokens.refreshToken,
+      ),
+    );
+    await storage.saveMember(jsonEncode(tokens.member.toJson()));
+  }
+
   /// Signs out this install. Local sign-out always happens, even offline.
   Future<void> signOut() async {
     final storage = ref.read(tokenStorageProvider);

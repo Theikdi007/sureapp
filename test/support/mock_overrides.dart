@@ -39,6 +39,7 @@ List<Override> mockOverrides({
   ProfileRepository? profile,
   NotificationsRepository? notifications,
   LoyaltyRepository? loyalty,
+  RewardsRepository? rewards,
   WarrantyRepository? warranty,
   DevicesRepository? devices,
 }) => [
@@ -80,7 +81,7 @@ List<Override> mockOverrides({
     MockRepairsRepository(latency: latency),
   ),
   rewardsRepositoryProvider.overrideWithValue(
-    MockRewardsRepository(latency: latency),
+    rewards ?? MockRewardsRepository(latency: latency),
   ),
   storesRepositoryProvider.overrideWithValue(
     MockStoresRepository(latency: latency),

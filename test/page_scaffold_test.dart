@@ -44,9 +44,7 @@ void main() {
     expect(find.text('Warranty').hitTestable(), findsNothing);
   });
 
-  testWidgets('iOS 26: the header stays pinned as a glass bar', (
-    tester,
-  ) async {
+  testWidgets('iOS 26: the header stays pinned as a glass bar', (tester) async {
     await pumpPage(tester, tier: GlassTier.liquid);
     expect(find.text('Warranty').hitTestable(), findsOneWidget);
     expect(
@@ -56,6 +54,44 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('iOS 26: the top bar is the plain page until content scrolls '
+      'under it', (tester) async {
+    tester.view.physicalSize = const Size(402, 874);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(top: 62);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: GlassTierOverride(
+            tier: GlassTier.liquid,
+            child: PageScaffold(
+              title: 'Warranty',
+              slivers: [
+                SliverList.list(
+                  children: [for (var i = 0; i < 80; i++) Text('row $i')],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    final blur = find.ancestor(
+      of: find.text('Warranty'),
+      matching: find.byType(BackdropFilter),
+    );
+    // At rest the blur would smear the first row into the bar.
+    expect(blur, findsNothing);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -400));
+    await tester.pumpAndSettle();
+    expect(blur, findsOneWidget);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 800));
+    await tester.pumpAndSettle();
+    expect(blur, findsNothing);
   });
 
   test('a failed pull-to-refresh does not escape', () async {

@@ -97,8 +97,7 @@ class PageScaffold extends ConsumerWidget {
         if (liquid)
           PinnedHeaderSliver(
             child: GlassSurface(
-              borderRadius: BorderRadius.zero,
-              shadow: false,
+              edge: true,
               child: Padding(
                 padding: EdgeInsets.only(top: top, bottom: 8),
                 child: header ?? const SizedBox(height: 0),
@@ -246,11 +245,7 @@ class _StripDelegate extends SliverPersistentHeaderDelegate {
     if (!glass) return solid;
     return LiquidGlassSwitch(
       liquid: (_) => const SizedBox.expand(
-        child: GlassSurface(
-          borderRadius: BorderRadius.zero,
-          shadow: false,
-          child: SizedBox.expand(),
-        ),
+        child: GlassSurface(edge: true, child: SizedBox.expand()),
       ),
       otherwise: (_) => solid,
     );

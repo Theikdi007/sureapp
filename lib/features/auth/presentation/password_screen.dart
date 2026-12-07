@@ -16,8 +16,12 @@ import '../data/auth_repository.dart';
 import 'auth_providers.dart';
 import 'widgets/auth_scaffold.dart';
 
-/// Prototype "Enter Password" (returning member): "Welcome back", password
-/// field, "Forgot password?", Log in (`POST auth/login`).
+/// Prototype "Enter Password" (returning member): "Welcome back", PIN
+/// field, "Forgot PIN?", Log in (`POST auth/login`).
+///
+/// The field is not limited to 6 digits: members whose PIN predates the
+/// 6-digit rule may still hold a longer, lettered one, and the server
+/// decides whether it signs in.
 class PasswordScreen extends ConsumerStatefulWidget {
   const PasswordScreen({super.key});
 
@@ -72,7 +76,7 @@ class _PasswordScreenState extends ConsumerState<PasswordScreen> {
       ref.read(signInFlowProvider.notifier).codeSent(sent);
       SureToast.show(
         context,
-        'Verify your number to reset your password',
+        'Verify your number to reset your PIN',
         icon: LucideIcons.messageCircle,
       );
       context.go(AppRoutes.loginOtp);
@@ -102,17 +106,18 @@ class _PasswordScreenState extends ConsumerState<PasswordScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const FieldLabel('Password'),
+                const FieldLabel('PIN'),
                 const SizedBox(height: 10),
                 SureTextField(
+                  large: true,
                   controller: _controller,
                   autofocus: true,
                   enabled: !_loading,
                   obscureText: true,
                   error: _error != null,
                   startIcon: LucideIcons.lock,
-                  placeholder: 'Enter your password',
-                  semanticLabel: 'Password',
+                  placeholder: 'Enter your PIN',
+                  semanticLabel: 'PIN',
                   autofillHints: const [AutofillHints.password],
                   textInputAction: TextInputAction.done,
                   onChanged: (_) => setState(() => _error = null),
@@ -130,7 +135,7 @@ class _PasswordScreenState extends ConsumerState<PasswordScreen> {
                     child: GestureDetector(
                       onTap: _sendingReset ? null : _forgot,
                       child: Text(
-                        _sendingReset ? 'Sending code…' : 'Forgot password?',
+                        _sendingReset ? 'Sending code…' : 'Forgot PIN?',
                         style: TextStyle(
                           fontFamily: SureTypography.fontFamily,
                           fontSize: 13,

@@ -39,7 +39,7 @@ final class SessionProvider
   Session create() => Session();
 }
 
-String _$sessionHash() => r'799668e60fd40e68b0e3b210a5e70f1d11918f0c';
+String _$sessionHash() => r'78aac728eb9faea8061f98bee8e8b9c5359c08cd';
 
 /// Who is signed in. Restored from the keychain at launch; ends when the
 /// refresh token is rejected ([sessionEndedProvider]) or on sign-out.

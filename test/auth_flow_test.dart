@@ -92,9 +92,7 @@ void main() {
     expect(find.text('Log in with your phone'), findsOneWidget);
   });
 
-  testWidgets('new member: phone → OTP → create password → home', (
-    tester,
-  ) async {
+  testWidgets('new member: phone → OTP → create PIN → home', (tester) async {
     await pumpApp(tester);
     await typeDigits(tester, '9791234567');
     await tapButton(tester, 'Continue');
@@ -107,15 +105,17 @@ void main() {
     );
 
     await typeDigits(tester, '123456');
-    expect(find.text('Create a password'), findsWidgets);
+    expect(find.text('Create a PIN'), findsWidgets);
 
     final fields = find.byType(TextField);
-    await tester.enterText(fields.at(0), 'sure2026y');
-    await tester.enterText(fields.at(1), 'sure2026y');
+    // Letters and a 7th digit are dropped: the field keeps 6 digits.
+    await tester.enterText(fields.at(0), '24a68101');
+    expect(tester.widget<TextField>(fields.at(0)).controller!.text, '246810');
+    await tester.enterText(fields.at(1), '246810');
     await tester.pump();
-    await tapButton(tester, 'Create password');
+    await tapButton(tester, 'Create PIN');
     expect(find.byType(GlassNavBar), findsOneWidget);
-    expect(find.textContaining('Password created'), findsOneWidget);
+    expect(find.textContaining('PIN created'), findsOneWidget);
     // Let the toast time out.
     await tester.pump(const Duration(seconds: 3));
   });

@@ -397,6 +397,60 @@ final class AppPrefsProvider
 
 String _$appPrefsHash() => r'a2af5812fa75474dbd5c5a1fef52519fe09d4002';
 
+/// Calls for the Profile › API Inspector screen. Null where the inspector
+/// isn't allowed (a prod release), so nothing is recorded there.
+
+@ProviderFor(apiInspectorLog)
+final apiInspectorLogProvider = ApiInspectorLogProvider._();
+
+/// Calls for the Profile › API Inspector screen. Null where the inspector
+/// isn't allowed (a prod release), so nothing is recorded there.
+
+final class ApiInspectorLogProvider
+    extends
+        $FunctionalProvider<
+          ApiInspectorLog?,
+          ApiInspectorLog?,
+          ApiInspectorLog?
+        >
+    with $Provider<ApiInspectorLog?> {
+  /// Calls for the Profile › API Inspector screen. Null where the inspector
+  /// isn't allowed (a prod release), so nothing is recorded there.
+  ApiInspectorLogProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'apiInspectorLogProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$apiInspectorLogHash();
+
+  @$internal
+  @override
+  $ProviderElement<ApiInspectorLog?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  ApiInspectorLog? create(Ref ref) {
+    return apiInspectorLog(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ApiInspectorLog? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ApiInspectorLog?>(value),
+    );
+  }
+}
+
+String _$apiInspectorLogHash() => r'86b90654d179da5c290143b15c6312e2fd9afa99';
+
 @ProviderFor(dio)
 final dioProvider = DioProvider._();
 
@@ -435,4 +489,4 @@ final class DioProvider extends $FunctionalProvider<Dio, Dio, Dio>
   }
 }
 
-String _$dioHash() => r'81c280f5e13368d84dda6aae517acd9a151d3387';
+String _$dioHash() => r'caec411e63690f41accb8a2944b871a5f0fc7a48';

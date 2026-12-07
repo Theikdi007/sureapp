@@ -7,7 +7,9 @@ import 'package:sure_app/features/auth/data/auth_repository.dart';
 
 /// In-memory iSure stand-in for the `mock` flavor.
 ///
-/// * `09776234118` (the doc's member) has the password `sure2026x`.
+/// * `09776234118` (the doc's member) has the password `sure2026x`: a
+///   PIN from before the 6-digit rule, which still signs in.
+/// * New PINs are exactly 6 digits, like the server.
 /// * Any other valid number is a new member: an SMS code is "sent".
 /// * OTP `123456` is right, `000000` has expired, anything else is wrong.
 class MockAuthRepository implements AuthRepository {
@@ -179,16 +181,16 @@ class MockAuthRepository implements AuthRepository {
     if (password != confirm) {
       throw _problem('mobile.password_mismatch', 400, "Passwords don't match.");
     }
+    // Same labels as the test server.
     final unmet = [
-      if (password.length < 8) 'At least 8 characters.',
-      if (!RegExp('[A-Za-z]').hasMatch(password)) 'Include a letter.',
-      if (!RegExp(r'\d').hasMatch(password)) 'Include a number.',
+      if (password.length != 6) '6 digits',
+      if (!RegExp(r'^\d*$').hasMatch(password)) 'Numbers only',
     ];
     if (unmet.isNotEmpty) {
       throw _problem(
         'mobile.password_weak',
         400,
-        'Use at least 8 characters with a letter and a number.',
+        'Use a 6-digit PIN, numbers only.',
         errors: [
           for (final m in unmet)
             ApiFieldError(

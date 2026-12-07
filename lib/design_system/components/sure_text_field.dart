@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/app_theme.dart';
 import '../tokens/sure_metrics.dart';
@@ -25,7 +26,22 @@ class SureTextField extends StatelessWidget {
     this.onSubmitted,
     this.semanticLabel,
     this.code = false,
+    this.pin = false,
+    this.large = false,
   });
+
+  /// DS `TextField` size `large`: 48 tall, 16 pt text, 14 pt sides (the
+  /// prototype's sign-in and PIN fields). Default is `medium`.
+  final bool large;
+
+  /// Member PIN: exactly 6 digits, number pad, digits only (API rule
+  /// `^\d{6}$`, `mobile.password_weak`).
+  final bool pin;
+
+  static const pinLength = 6;
+
+  /// True when [value] is a valid PIN.
+  static bool isPin(String value) => RegExp(r'^\d{6}$').hasMatch(value);
 
   /// Codes and IDs: capitals, no autocorrect or smart punctuation.
   final bool code;
@@ -62,11 +78,17 @@ class SureTextField extends StatelessWidget {
           autofocus: autofocus,
           enabled: enabled,
           obscureText: obscureText,
-          keyboardType: keyboardType,
+          keyboardType: pin ? TextInputType.number : keyboardType,
+          inputFormatters: pin
+              ? [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(pinLength),
+                ]
+              : null,
           textInputAction: textInputAction,
           autofillHints: autofillHints,
-          autocorrect: !code,
-          enableSuggestions: !code,
+          autocorrect: !code && !pin,
+          enableSuggestions: !code && !pin,
           smartDashesType: code ? SmartDashesType.disabled : null,
           smartQuotesType: code ? SmartQuotesType.disabled : null,
           textCapitalization: code
@@ -76,23 +98,27 @@ class SureTextField extends StatelessWidget {
           onSubmitted: onSubmitted,
           cursorColor: c.primaryInk,
           // DS `TextField` medium: 40 tall, 14 pt text, 12 pt sides.
-          style: SureText.body3().copyWith(color: c.ink),
+          style: (large ? SureText.body2() : SureText.body3()).copyWith(
+            color: c.ink,
+          ),
           decoration: InputDecoration(
             isDense: true,
             filled: true,
             fillColor: c.raised,
             hintText: placeholder,
-            hintStyle: SureText.body3().copyWith(color: c.inkFaded),
-            constraints: const BoxConstraints(minHeight: 40),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 10,
+            hintStyle: (large ? SureText.body2() : SureText.body3()).copyWith(
+              color: c.inkFaded,
+            ),
+            constraints: BoxConstraints(minHeight: large ? 48 : 40),
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: large ? 14 : 12,
+              vertical: large ? 12 : 10,
             ),
             prefixIcon: startIcon == null
                 ? null
                 : Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      start: 12,
+                    padding: EdgeInsetsDirectional.only(
+                      start: large ? 14 : 12,
                       end: SureSpace.x2,
                     ),
                     child: Icon(startIcon, size: 18, color: c.inkFaded),

@@ -48,6 +48,7 @@ class GlassNavBar extends StatelessWidget {
               borderRadius: SureRadius.all(SureRadius.pill),
               padding: const EdgeInsets.fromLTRB(6, 4, 6, 6),
               shadow: true,
+              flat: true,
               child: Material(
                 type: MaterialType.transparency,
                 child: Row(
@@ -74,22 +75,47 @@ class GlassNavBar extends StatelessWidget {
             GlassSurface(
               tint: c.glassTint.withValues(alpha: c.glassTint.a * 0.9),
               interactive: true,
+              flat: true,
               borderRadius: SureRadius.all(SureRadius.pill),
               child: Material(
                 type: MaterialType.transparency,
                 child: InkWell(
+                  highlightColor: Colors.transparent,
                   customBorder: const CircleBorder(),
                   onTap: onSearch,
                   child: SizedBox.square(
                     dimension: height,
                     child: Semantics(
                       button: true,
-                      label: 'Search',
+                      label: 'Chat with Sure AI',
                       excludeSemantics: true,
-                      child: Icon(
-                        LucideIcons.search,
-                        size: 24,
-                        color: c.navInk,
+                      child: Center(
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            Icon(
+                              LucideIcons.messageCircleMore,
+                              size: 26,
+                              color: c.navInk,
+                            ),
+                            Positioned(
+                              top: -1,
+                              right: -2,
+                              child: Container(
+                                width: 9,
+                                height: 9,
+                                decoration: BoxDecoration(
+                                  color: c.primary,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: c.page,
+                                    width: 2,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),

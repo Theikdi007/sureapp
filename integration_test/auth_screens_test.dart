@@ -85,7 +85,7 @@ void main() {
     await tapLabel(tester, 'Continue');
     await shot(tester, 'pwd_login');
 
-    await tapLabel(tester, 'Forgot password?');
+    await tapLabel(tester, 'Forgot PIN?');
     await shot(tester, 'forgot_otp');
     await tester.pump(const Duration(seconds: 3)); // toast gone
 
@@ -108,11 +108,11 @@ void main() {
     await shot(tester, 'pwd_new');
 
     final fields = find.byType(TextField);
-    await tester.enterText(fields.at(0), 'sure2026y');
-    await tester.enterText(fields.at(1), 'sure2026y');
+    await tester.enterText(fields.at(0), '246810');
+    await tester.enterText(fields.at(1), '246810');
     FocusManager.instance.primaryFocus?.unfocus();
     await shot(tester, 'pwd_new_filled');
-    await tapLabel(tester, 'Create password');
+    await tapLabel(tester, 'Create PIN');
     await tester.pump(const Duration(milliseconds: 500));
     await shot(tester, 'home');
     await tester.pump(const Duration(seconds: 3));

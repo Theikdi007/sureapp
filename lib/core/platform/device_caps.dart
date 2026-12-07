@@ -15,6 +15,7 @@ class DeviceCaps {
     required this.appVersion,
     required this.isLowRamDevice,
     required this.reduceTransparency,
+    this.buildNumber = '',
   });
 
   /// `ios` or `android` (the `X-Platform` value).
@@ -22,6 +23,9 @@ class DeviceCaps {
   final int osMajorVersion;
   final String deviceName;
   final String appVersion;
+
+  /// The build (`+6` in pubspec's `2.3.8+6`); '' when unknown.
+  final String buildNumber;
   final bool isLowRamDevice;
 
   /// iOS "Reduce Transparency" at launch. Live changes come from
@@ -70,6 +74,7 @@ class DeviceCaps {
         osMajorVersion: int.tryParse(ios.systemVersion.split('.').first) ?? 0,
         deviceName: ios.name,
         appVersion: pkg.version,
+      buildNumber: pkg.buildNumber,
         isLowRamDevice: false,
         reduceTransparency: native['reduceTransparency'] == true,
       );
@@ -81,6 +86,7 @@ class DeviceCaps {
         osMajorVersion: android.version.sdkInt,
         deviceName: '${android.manufacturer} ${android.model}',
         appVersion: pkg.version,
+      buildNumber: pkg.buildNumber,
         isLowRamDevice: android.isLowRamDevice,
         reduceTransparency: false,
       );
@@ -90,6 +96,7 @@ class DeviceCaps {
       osMajorVersion: 0,
       deviceName: 'unknown',
       appVersion: pkg.version,
+      buildNumber: pkg.buildNumber,
       isLowRamDevice: false,
       reduceTransparency: false,
     );

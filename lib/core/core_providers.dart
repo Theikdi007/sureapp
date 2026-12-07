@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'config/app_config.dart';
+import 'network/api_inspector.dart';
 import 'network/interceptors.dart';
 import 'platform/device_caps.dart';
 import 'storage/app_prefs.dart';
@@ -58,10 +59,24 @@ class UpdateRequired extends _$UpdateRequired {
 @Riverpod(keepAlive: true)
 AppPrefs appPrefs(Ref ref) => AppPrefs();
 
+/// Calls for the Profile › API Inspector screen. Null where the inspector
+/// isn't allowed (a prod release), so nothing is recorded there.
+@Riverpod(keepAlive: true)
+ApiInspectorLog? apiInspectorLog(Ref ref) {
+  final config = ref.watch(appConfigProvider);
+  if (!apiInspectorAllowed(staging: config.flavor == AppFlavor.staging)) {
+    return null;
+  }
+  final log = ApiInspectorLog();
+  ref.onDispose(log.dispose);
+  return log;
+}
+
 @Riverpod(keepAlive: true)
 Dio dio(Ref ref) {
   final config = ref.watch(appConfigProvider);
   final caps = ref.watch(deviceCapsProvider);
+  final inspector = ref.watch(apiInspectorLogProvider);
 
   Dio build() {
     final dio = Dio(
@@ -84,6 +99,12 @@ Dio dio(Ref ref) {
         () => ref.read(updateRequiredProvider.notifier).signal(),
       ),
     );
+    // Before AuthInterceptor: it sees a 401 before the refresh retries it
+    // (the retry is its own entry). Headers are recorded without the
+    // bearer token, which the auth interceptor adds later.
+    if (inspector != null) {
+      dio.interceptors.add(ApiInspectorInterceptor(inspector));
+    }
     return dio;
   }
 

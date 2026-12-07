@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/router/routes.dart';
+import '../../../design_system/components/section_header.dart';
 import '../../../design_system/components/bottom_bar_surface.dart';
 import '../../../design_system/components/page_scaffold.dart';
 import '../../../design_system/components/sheet_components.dart';
@@ -228,12 +229,27 @@ class _CartLineRowState extends ConsumerState<CartLineRow> {
             button: true,
             label: 'Remove ${l.title}',
             excludeSemantics: true,
-            child: IconButton(
-              onPressed: _busy
-                  ? null
-                  : () =>
-                        _run(() => ref.read(bagProvider.notifier).remove(l.id)),
-              icon: Icon(LucideIcons.trash2, size: 16, color: c.critical),
+            // Icon in the top-end corner of a 44 pt target, level with the
+            // title and close to the card edge (prototype).
+            child: PressShrink(
+              scale: 0.9,
+              child: IconButton(
+                padding: EdgeInsets.zero,
+                alignment: AlignmentDirectional.topEnd,
+                constraints: const BoxConstraints.tightFor(
+                  width: 44,
+                  height: 44,
+                ),
+                style: IconButton.styleFrom(
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                onPressed: _busy
+                    ? null
+                    : () => _run(
+                        () => ref.read(bagProvider.notifier).remove(l.id),
+                      ),
+                icon: Icon(LucideIcons.trash2, size: 16, color: c.critical),
+              ),
             ),
           ),
         ],

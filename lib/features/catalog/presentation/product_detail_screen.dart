@@ -320,8 +320,7 @@ class _ProductViewState extends ConsumerState<_ProductView> {
                   child: IgnorePointer(
                     child: LiquidGlassSwitch(
                       liquid: (_) => const GlassSurface(
-                        borderRadius: BorderRadius.zero,
-                        shadow: false,
+                        edge: true,
                         child: SizedBox.expand(),
                       ),
                       otherwise: (_) => ColoredBox(color: c.page),
@@ -620,7 +619,8 @@ class _TopButtons extends ConsumerWidget {
           excludeSemantics: true,
           child: PressScale(
             onTap: onTap,
-            // The glass itself swells under the finger (iOS 26).
+            // The glass shrinks itself (prototype 0.94) with the iOS 26
+            // light under the finger.
             scale: 1,
             child: SizedBox.square(
               dimension: 40,
@@ -640,6 +640,7 @@ class _TopButtons extends ConsumerWidget {
                   borderRadius: SureRadius.all(SureRadius.pill),
                   shadow: false,
                   interactive: true,
+                  pressScale: 0.94,
                   tint: Colors.white.withValues(alpha: 0.9),
                   solidColor: Colors.white,
                   child: Center(
@@ -977,7 +978,8 @@ class _ColorCircle extends StatelessWidget {
       selected: selected,
       label: '${option.label}${option.available ? '' : ', unavailable'}',
       excludeSemantics: true,
-      child: GestureDetector(
+      child: PressScale(
+        scale: 0.94,
         onTap: onTap,
         // 48 pt in layout; the selected ring (2 pt gap + 2 pt ring) is
         // drawn outside it, like the prototype's box-shadow.
@@ -1140,7 +1142,7 @@ class _HomeSetupCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.raised,
         borderRadius: SureRadius.all(SureRadius.large),
-        border: Border.all(color: c.borderFaded),
+        border: Border.all(color: c.boxBorderFaded),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1495,7 +1497,7 @@ class _RateBoxState extends State<RateBox> {
                       child: Icon(
                         Icons.star_rounded,
                         size: inline ? 30 : 32,
-                        color: i <= _stars ? StarRow.amber : c.border,
+                        color: i <= _stars ? StarRow.amber : c.starEmpty,
                       ),
                     ),
                   ),

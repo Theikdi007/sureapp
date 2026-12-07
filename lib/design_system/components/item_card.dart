@@ -68,8 +68,8 @@ class ItemCard extends StatelessWidget {
                 if (discount != null)
                   Positioned(left: 9, top: 8, child: _DiscountBadge(discount!)),
                 Positioned(
-                  right: 6,
-                  top: 6,
+                  right: 8,
+                  bottom: 8,
                   child: _HeartButton(wished: wished, onTap: onWish),
                 ),
               ],
@@ -88,11 +88,19 @@ class ItemCard extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: SureText.body2(SureTypography.medium).copyWith(color: c.ink),
+            style: SureText.body2(SureTypography.medium).copyWith(
+              color: c.ink,
+              fontSize: 14.4,
+              height: 22 / 14.4,
+            ),
           ),
           Text(
             price,
-            style: SureText.body2(SureTypography.medium).copyWith(color: c.ink),
+            style: SureText.body2(SureTypography.medium).copyWith(
+              color: c.ink,
+              fontSize: 14.4,
+              height: 22 / 14.4,
+            ),
           ),
           // Kept even without a compare price so cards in a row line up.
           Visibility(
@@ -103,6 +111,8 @@ class ItemCard extends StatelessWidget {
             child: Text(
               compareAt ?? '–',
               style: SureText.caption1().copyWith(
+                fontSize: 10.8,
+                height: 14 / 10.8,
                 color: SureColors.strikePrice,
                 decoration: TextDecoration.lineThrough,
                 decorationColor: SureColors.strikePrice,
@@ -153,7 +163,7 @@ class _HeartButton extends StatelessWidget {
     final c = context.colors;
     final icon = Icon(
       LucideIcons.heart,
-      size: 20,
+      size: 16.2,
       color: wished ? c.onPrimary : c.primaryInk,
     );
     return Semantics(
@@ -167,7 +177,7 @@ class _HeartButton extends StatelessWidget {
         // (iOS 26); the solid wished disc keeps the prototype's press.
         scale: wished ? 0.92 : 1,
         child: SizedBox.square(
-          dimension: 36,
+          dimension: 32.4,
           child: wished
               ? DecoratedBox(
                   decoration: BoxDecoration(
@@ -193,6 +203,7 @@ class _HeartButton extends StatelessWidget {
                   borderRadius: SureRadius.all(SureRadius.pill),
                   shadow: false,
                   interactive: true,
+                  pressScale: 0.94,
                   tint: c.primaryFaded.withValues(
                     alpha: c.primaryFaded.a * 0.94,
                   ),
@@ -214,42 +225,46 @@ class _AddToBag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Material(
-      color: Colors.transparent,
-      shape: StadiumBorder(side: BorderSide(color: c.border)),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: loading ? null : onTap,
-        child: SizedBox(
-          height: 36,
-          child: Center(
-            child: loading
-                ? SizedBox.square(
-                    dimension: 16,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: c.primaryInk,
-                    ),
-                  )
-                : Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(LucideIcons.shoppingBag, size: 18, color: c.ink),
-                        const SizedBox(width: SureSpace.x2),
-                        Flexible(
-                          child: Text(
-                            'Add to bag',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: SureText.body3(SureTypography.medium)
-                                .copyWith(color: c.ink, height: 1),
+    return PressShrink(
+      enabled: !loading && onTap != null,
+      child: Material(
+        color: Colors.transparent,
+        shape: StadiumBorder(side: BorderSide(color: c.border)),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          highlightColor: Colors.transparent,
+          onTap: loading ? null : onTap,
+          child: SizedBox(
+            height: 36,
+            child: Center(
+              child: loading
+                  ? SizedBox.square(
+                      dimension: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: c.primaryInk,
+                      ),
+                    )
+                  : Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(LucideIcons.shoppingBag, size: 18, color: c.ink),
+                          const SizedBox(width: SureSpace.x2),
+                          Flexible(
+                            child: Text(
+                              'Add to bag',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: SureText.body3(SureTypography.medium)
+                                  .copyWith(color: c.ink, height: 1),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
+            ),
           ),
         ),
       ),

@@ -97,7 +97,12 @@ class RewardLook {
           accent: c.primaryInk,
           top: 'ENGRAVING',
           main: '',
-          icon: rewardIcon(r.title, LucideIcons.penTool),
+          // Prototype: the pen-tool icon, battery-charging for power banks.
+          icon:
+              rewardIcon(r.title, LucideIcons.penTool) ==
+                  LucideIcons.batteryCharging
+              ? LucideIcons.batteryCharging
+              : LucideIcons.penTool,
         );
       default:
         return RewardLook(

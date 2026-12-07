@@ -64,7 +64,7 @@ class AboutScreen extends ConsumerWidget {
                     // Prototype branch line, from `GET stores`.
                     if (ref.watch(storeListProvider).value case final s?
                         when s.isNotEmpty) ...[
-                      const SizedBox(height: SureSpace.x1),
+                      const SizedBox(height: SureSpace.x3),
                       Text(
                         s.take(3).map((x) => x.name).join(' · ').toUpperCase(),
                         style: SureTypography.style(

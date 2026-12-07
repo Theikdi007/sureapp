@@ -1,13 +1,36 @@
 import Flutter
+import Security
 import UIKit
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+  private static let hasLaunchedKey = "sure_app.has_launched_before"
+
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    clearKeychainOnFreshInstall()
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+
+  /// iOS Keychain items survive app uninstall, while UserDefaults is wiped.
+  /// On a fresh install (or reinstall), clear leftover Keychain tokens so the
+  /// user is not silently logged back in.
+  private func clearKeychainOnFreshInstall() {
+    let defaults = UserDefaults.standard
+    guard !defaults.bool(forKey: Self.hasLaunchedKey) else { return }
+    let secClasses = [
+      kSecClassGenericPassword,
+      kSecClassInternetPassword,
+      kSecClassCertificate,
+      kSecClassKey,
+      kSecClassIdentity,
+    ]
+    for secClass in secClasses {
+      SecItemDelete([kSecClass as String: secClass] as CFDictionary)
+    }
+    defaults.set(true, forKey: Self.hasLaunchedKey)
   }
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {

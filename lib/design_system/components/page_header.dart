@@ -6,6 +6,7 @@ import '../glass/liquid_glass.dart';
 import '../theme/app_theme.dart';
 import '../tokens/sure_metrics.dart';
 import '../tokens/sure_typography.dart';
+import 'section_header.dart';
 
 /// Design system `PageHeader` (navigation/PageHeader.jsx): 40 pt round back
 /// button on `background-neutral-faded`, centered body-1 bold title and
@@ -32,9 +33,8 @@ class PageHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final centered = onBack != null || actions.isNotEmpty;
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 48),
+      constraints: const BoxConstraints(minHeight: 60),
       child: Row(
         children: [
           if (onBack != null) ...[
@@ -42,11 +42,18 @@ class PageHeader extends StatelessWidget {
               button: true,
               label: MaterialLocalizations.of(context).backButtonTooltip,
               excludeSemantics: true,
-              // iOS 26: a glass disc, like the system back button.
+              // iOS 26: the prototype's neutral-faded disc in glass, so what
+              // scrolls under the header shows through. Flat and without a
+              // shadow: a rim and a 40 pt blur shadow on a 40 pt disc read
+              // as a dark halo the prototype doesn't have.
               child: LiquidGlassSwitch(
                 liquid: (_) => GlassSurface(
                   borderRadius: SureRadius.all(SureRadius.pill),
+                  tint: c.neutralFaded.withValues(alpha: 0.9),
+                  flat: true,
+                  shadow: false,
                   interactive: true,
+                  pressScale: 0.94,
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: onBack,
@@ -60,12 +67,14 @@ class PageHeader extends StatelessWidget {
                     ),
                   ),
                 ),
-                otherwise: (_) => Material(
-                  color: c.neutralFaded,
-                  shape: const CircleBorder(),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: onBack,
+                otherwise: (_) => PressScale(
+                  onTap: onBack,
+                  scale: 0.94,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: c.neutralFaded,
+                      shape: BoxShape.circle,
+                    ),
                     child: SizedBox.square(
                       dimension: 40,
                       child: Icon(
@@ -82,9 +91,7 @@ class PageHeader extends StatelessWidget {
           ],
           Expanded(
             child: Column(
-              crossAxisAlignment: centered
-                  ? CrossAxisAlignment.center
-                  : CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
                 Semantics(
@@ -102,16 +109,15 @@ class PageHeader extends StatelessWidget {
                     subtitle!,
                     maxLines: subtitleMaxLines,
                     overflow: TextOverflow.ellipsis,
-                    textAlign: centered ? TextAlign.center : TextAlign.start,
+                    textAlign: TextAlign.start,
                     style: SureText.caption1().copyWith(color: c.inkFaded),
                   ),
               ],
             ),
           ),
-          const SizedBox(width: SureSpace.x3),
-          ConstrainedBox(
-            constraints: BoxConstraints(minWidth: onBack != null ? 40 : 0),
-            child: Row(
+          if (actions.isNotEmpty) ...[
+            const SizedBox(width: SureSpace.x3),
+            Row(
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
@@ -121,7 +127,7 @@ class PageHeader extends StatelessWidget {
                 ],
               ],
             ),
-          ),
+          ],
         ],
       ),
     );

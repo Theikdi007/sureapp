@@ -21,24 +21,34 @@ import '../../features/catalog/presentation/product_detail_screen.dart';
 import '../../features/catalog/presentation/product_list_screen.dart';
 import '../../features/catalog/presentation/store_screens.dart';
 import '../../features/content/presentation/content_page_screen.dart';
+import '../../features/dev/presentation/api_inspector_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
+import '../../features/kyc/presentation/kyc_screens.dart';
 import '../../features/loyalty/presentation/points_screen.dart';
 import '../../features/loyalty/presentation/tier_benefits_screen.dart';
 import '../../features/loyalty/presentation/top_up_screen.dart';
 import '../../features/loyalty/presentation/transfer_screen.dart';
+import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/orders/presentation/order_detail_screen.dart';
+import '../../features/orders/presentation/orders_screen.dart';
+import '../../features/orders/presentation/write_review_screen.dart';
+import '../../features/profile/presentation/about_screen.dart';
+import '../../features/profile/presentation/account_screen.dart';
+import '../../features/profile/presentation/delete_account_screen.dart';
+import '../../features/profile/presentation/payment_methods_screen.dart';
+import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/repairs/presentation/repair_booking_screen.dart';
+import '../../features/repairs/presentation/repairs_screen.dart';
 import '../../features/rewards/presentation/member_coupons_screen.dart';
 import '../../features/rewards/presentation/reward_detail_screen.dart';
 import '../../features/rewards/presentation/rewards_screen.dart';
-import '../../features/orders/presentation/orders_screen.dart';
-import '../../features/notifications/presentation/notifications_screen.dart';
-import '../../features/profile/presentation/about_screen.dart';
-import '../../features/profile/presentation/account_screen.dart';
-import '../../features/profile/presentation/payment_methods_screen.dart';
-import '../../features/profile/presentation/profile_screen.dart';
-import '../../features/repairs/presentation/repairs_screen.dart';
 import '../../features/stores/presentation/find_store_screen.dart';
+import '../../features/support/presentation/assistant_screen.dart';
+import '../../features/support/presentation/faq_screen.dart';
 import '../../features/support/presentation/support_screen.dart';
+import '../../features/warranty/data/warranty_repository.dart'
+    show WarrantyPlanDto;
+import '../../features/warranty/presentation/warranty_detail_screen.dart';
 import '../../features/warranty/presentation/warranty_screen.dart';
 import '../core_providers.dart';
 import 'routes.dart';
@@ -61,7 +71,7 @@ const shellDestinations = [
     selectedIcon: LucideIcons.package,
   ),
   ShellDestination(
-    label: 'Rewards',
+    label: 'Benefits',
     icon: LucideIcons.gift,
     selectedIcon: LucideIcons.gift,
   ),
@@ -240,12 +250,39 @@ GoRouter appRouter(Ref ref) {
         builder: (_, _) => const WarrantyScreen(),
       ),
       GoRoute(
+        path: AppRoutes.warrantyDetail,
+        builder: (_, state) =>
+            WarrantyDetailScreen(plan: state.extra! as WarrantyPlanDto),
+      ),
+      GoRoute(
         path: AppRoutes.findStore,
         builder: (_, _) => const FindStoreScreen(),
       ),
       GoRoute(
         path: AppRoutes.repairs,
         builder: (_, _) => const RepairsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.repairBook,
+        builder: (_, state) =>
+            RepairBookingScreen(initialDevice: state.extra as String?),
+      ),
+      GoRoute(
+        path: AppRoutes.assistant,
+        builder: (_, _) => const AssistantScreen(),
+      ),
+      GoRoute(path: AppRoutes.faq, builder: (_, _) => const FaqScreen()),
+      GoRoute(
+        path: AppRoutes.writeReview,
+        builder: (_, state) {
+          final m = (state.extra as Map<String, Object?>?) ?? const {};
+          return WriteReviewScreen(
+            orderNumber: (m['orderNumber'] as String?) ?? '',
+            title: (m['title'] as String?) ?? 'Product',
+            imageUrl: m['imageUrl'] as String?,
+            meta: (m['meta'] as String?) ?? '',
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.account,
@@ -256,6 +293,38 @@ GoRouter appRouter(Ref ref) {
         builder: (_, _) => const PaymentMethodsScreen(),
       ),
       GoRoute(path: AppRoutes.about, builder: (_, _) => const AboutScreen()),
+      GoRoute(
+        path: AppRoutes.deleteAccount,
+        builder: (_, _) => const DeleteAccountScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.kycIntro,
+        builder: (_, _) => const KycIntroScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.kycForm,
+        builder: (_, _) => const KycFormScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.kycReview,
+        builder: (_, _) => const KycReviewScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.kycStatus,
+        builder: (_, _) => const KycStatusScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.apiInspector,
+        builder: (_, _) => const ApiInspectorScreen(),
+        routes: [
+          GoRoute(
+            path: ':id',
+            builder: (_, state) => ApiCallScreen(
+              id: int.tryParse(state.pathParameters['id']!) ?? -1,
+            ),
+          ),
+        ],
+      ),
       GoRoute(
         path: AppRoutes.notifications,
         builder: (_, _) => const NotificationsScreen(),
@@ -281,7 +350,7 @@ GoRouter appRouter(Ref ref) {
             onSelect: (i) =>
                 shell.goBranch(i, initialLocation: i == shell.currentIndex),
             body: shell,
-            onSearch: () => context.push(AppRoutes.browse(focusSearch: true)),
+            onSearch: () => context.push(AppRoutes.assistant),
           ),
         ),
         branches: [

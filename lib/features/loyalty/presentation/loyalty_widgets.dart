@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../design_system/components/section_header.dart';
 import '../../../design_system/theme/app_theme.dart';
 import '../../../design_system/tokens/sure_metrics.dart';
 import '../../../design_system/tokens/sure_typography.dart';
@@ -52,8 +53,8 @@ class LoyalActions extends StatelessWidget {
               button: true,
               label: it.label,
               excludeSemantics: true,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
+              child: PressScale(
+                scale: 0.94,
                 onTap: it.onTap,
                 child: Column(
                   spacing: 8,
@@ -136,7 +137,8 @@ class VariantButton extends StatelessWidget {
       selected: selected,
       label: label,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: PressScale(
+        scale: 0.96,
         onTap: onTap,
         child: AnimatedContainer(
           duration: SureMotion.fast,
@@ -182,7 +184,8 @@ class StatTile extends StatelessWidget {
       button: onTap != null,
       label: '$label $value',
       excludeSemantics: true,
-      child: GestureDetector(
+      child: PressScale(
+        scale: 0.98,
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

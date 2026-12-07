@@ -61,10 +61,11 @@ void main() {
       }
     }
 
-    expect(await field('wrong', 'abc12345', 'abc12345'), 'currentPassword');
+    expect(await field('wrong', '135790', '135790'), 'currentPassword');
     expect(await field('sure2026', 'short', 'short'), 'newPassword');
-    expect(await field('sure2026', 'abc12345', 'abc12346'), 'confirm');
-    expect(await field('sure2026', 'abc12345', 'abc12345'), 'ok');
+    expect(await field('sure2026', 'abc12345', 'abc12345'), 'newPassword');
+    expect(await field('sure2026', '135790', '135791'), 'confirm');
+    expect(await field('sure2026', '135790', '135790'), 'ok');
   });
 
   test('addresses: one add per key, and the last one stays', () async {

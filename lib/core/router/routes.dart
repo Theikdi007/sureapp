@@ -33,14 +33,28 @@ abstract final class AppRoutes {
 
   // Support (full screen, over the tabs).
   static const warranty = '/warranty';
+  static const warrantyDetail = '/warranty/detail';
   static const findStore = '/find-store';
   static const repairs = '/repairs';
+  static const repairBook = '/repair/book';
+  static const assistant = '/assistant';
+  static const faq = '/faq';
+  static const writeReview = '/review/write';
 
-  // Profile and notifications (full screen, over the tabs).
+  // Profile, KYC and notifications (full screen, over the tabs).
   static const account = '/account';
   static const paymentMethods = '/payment-methods';
   static const about = '/about';
   static const notifications = '/notifications';
+  static const deleteAccount = '/delete-account';
+  static const kycIntro = '/kyc';
+  static const kycForm = '/kyc/form';
+  static const kycReview = '/kyc/review';
+  static const kycStatus = '/kyc/status';
+
+  /// Staging and debug builds only (Profile › API Inspector).
+  static const apiInspector = '/api-inspector';
+  static String apiInspectorCall(int id) => '$apiInspector/$id';
 
   static String product(String id) => '/product/${Uri.encodeComponent(id)}';
   static String order(String number) => '/order/${Uri.encodeComponent(number)}';

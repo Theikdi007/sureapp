@@ -5,6 +5,7 @@ import '../theme/app_theme.dart';
 import '../tokens/sure_colors.dart';
 import '../tokens/sure_metrics.dart';
 import '../tokens/sure_typography.dart';
+import 'section_header.dart';
 
 /// API status colors (`statusColor`: warning | primary | positive |
 /// critical | neutral) as (faded bg, ink, dot).
@@ -254,7 +255,8 @@ class CalendarCell extends StatelessWidget {
       selected: selected,
       label: '$weekday $day',
       excludeSemantics: true,
-      child: GestureDetector(
+      child: PressScale(
+        scale: 0.96,
         onTap: onTap,
         child: AnimatedContainer(
           duration: SureMotion.fast,
@@ -319,29 +321,33 @@ class SmallChoiceButton extends StatelessWidget {
       button: true,
       selected: selected,
       enabled: onTap != null,
-      child: Opacity(
-        opacity: onTap == null ? 0.4 : 1,
-        child: Material(
-          color: selected ? c.primary : Colors.transparent,
-          shape: StadiumBorder(
-            side: BorderSide(color: selected ? Colors.transparent : c.border),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Container(
-              height: 28,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              // widthFactor 1: as wide as the label, centered vertically.
-              child: Center(
-                widthFactor: 1,
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontFamily: SureTypography.fontFamily,
-                    fontSize: 13,
-                    fontWeight: SureTypography.medium,
-                    color: selected ? c.onPrimary : c.ink,
+      child: PressShrink(
+        enabled: onTap != null,
+        child: Opacity(
+          opacity: onTap == null ? 0.4 : 1,
+          child: Material(
+            color: selected ? c.primary : Colors.transparent,
+            shape: StadiumBorder(
+              side: BorderSide(color: selected ? Colors.transparent : c.border),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              highlightColor: Colors.transparent,
+              onTap: onTap,
+              child: Container(
+                height: 28,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                // widthFactor 1: as wide as the label, centered vertically.
+                child: Center(
+                  widthFactor: 1,
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontFamily: SureTypography.fontFamily,
+                      fontSize: 13,
+                      fontWeight: SureTypography.medium,
+                      color: selected ? c.onPrimary : c.ink,
+                    ),
                   ),
                 ),
               ),

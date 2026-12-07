@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../shared/models/upload_photo.dart';
@@ -15,15 +17,22 @@ String? currentMemberId(Ref ref) => switch (ref.watch(sessionProvider).value) {
   _ => null,
 };
 
-/// Rebuild kept-alive member data when someone else signs in (or out).
-void _perMember(Ref ref) => ref.watch(currentMemberIdProvider);
+/// Kept-alive member data starts over when someone else signs in (or
+/// out). True while signed out: there is nothing to load then, and the
+/// screens still showing during sign-out would otherwise call the API
+/// without a token (401 `mobile.unauthenticated`).
+bool memberSignedOut(Ref ref) => ref.watch(currentMemberIdProvider) == null;
+
+/// Never completes: what member data "loads" to while signed out. The next
+/// sign-in rebuilds it.
+Future<T> waitForSignIn<T>() => Completer<T>().future;
 
 /// `GET me`, replaced by the answers of `PATCH me` and `PUT me/avatar`.
 @Riverpod(keepAlive: true)
 class Profile extends _$Profile {
   @override
   Future<ProfileDto> build() {
-    _perMember(ref);
+    if (memberSignedOut(ref)) return waitForSignIn();
     return ref.watch(profileRepositoryProvider).me();
   }
 
@@ -45,7 +54,7 @@ class Profile extends _$Profile {
 class Preferences extends _$Preferences {
   @override
   Future<PreferencesDto> build() {
-    _perMember(ref);
+    if (memberSignedOut(ref)) return waitForSignIn();
     return ref.watch(profileRepositoryProvider).preferences();
   }
 

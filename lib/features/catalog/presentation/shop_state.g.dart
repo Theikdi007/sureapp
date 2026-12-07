@@ -50,7 +50,7 @@ final class ShopCountsProvider
   }
 }
 
-String _$shopCountsHash() => r'd99fc9e2aee313803ddeb9e0e49ef776b6d715d9';
+String _$shopCountsHash() => r'daf8e664e0b24ec628deb8a2a199f9ab551069ff';
 
 /// Bell, wishlist and bag badges shared by every screen. Seeded from
 /// `home.counts`, refreshed by `notifications/unread-count` and by the
@@ -113,7 +113,7 @@ final class WishedProductsProvider
   }
 }
 
-String _$wishedProductsHash() => r'c38663469cf8ddf4b7f7074a5853d611990fbf53';
+String _$wishedProductsHash() => r'1ecf439d5f39c6a866072b545125b02eba80f9d7';
 
 /// Which products are wished, layered over the `wished` flags in cards so
 /// a heart tapped on one screen shows everywhere.
@@ -166,7 +166,7 @@ final class BagProvider extends $AsyncNotifierProvider<Bag, CartDto> {
   Bag create() => Bag();
 }
 
-String _$bagHash() => r'38088095d179950f15571b3488955c35ac76b50f';
+String _$bagHash() => r'a512e1fe574084617991e3d780fa806d7b1e71f9';
 
 /// The bag (`GET cart`), kept in sync with every bag call's answer; the
 /// bag badge follows `itemCount`.
@@ -225,7 +225,7 @@ final class BagActionsProvider
   }
 }
 
-String _$bagActionsHash() => r'd409add9bd93827854e80c13b3436db1737141ea';
+String _$bagActionsHash() => r'9f248b6c3fdf47b8c938ae359414694966dd795b';
 
 /// Product ids being added (spinners on "Add to bag").
 

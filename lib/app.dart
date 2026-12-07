@@ -21,12 +21,20 @@ class SureApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       // Default status bar style for screens without an AppBar; screens
       // over dark imagery (onboarding) override it.
-      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-        value: AppTheme.statusBar(Theme.of(context).brightness),
-        // App Lock covers everything above the navigator, so the screens
-        // underneath keep their state while locked.
-        child: AppLockGate(child: child!),
-      ),
+      builder: (context, child) {
+        final mq = MediaQuery.of(context);
+        debugPrint(
+          'DUO size=${mq.size} dpr=${mq.devicePixelRatio} '
+          'padding=${mq.padding} viewPadding=${mq.viewPadding} '
+          'features=${mq.displayFeatures.map((f) => '${f.type}@${f.bounds}').toList()}',
+        );
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: AppTheme.statusBar(Theme.of(context).brightness),
+          // App Lock covers everything above the navigator, so the screens
+          // underneath keep their state while locked.
+          child: AppLockGate(child: child!),
+        );
+      },
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: ref.watch(themeSettingProvider),

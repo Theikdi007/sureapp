@@ -314,27 +314,31 @@ class ShoppingPointsCard extends StatelessWidget {
                 ),
                 // Bounded, so large text wraps by word instead of pushing
                 // the balance off the card.
+                // Align keeps the column flush with the card's end edge.
                 Flexible(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      WordFitText(
-                        'Equivalent value',
-                        style: cap,
-                        textAlign: TextAlign.end,
-                      ),
-                      WordFitText(
-                        '${fmtPoints(s.equivalentMmk)} MMK',
-                        textAlign: TextAlign.end,
-                        style: SureText.caption1(SureTypography.medium)
-                            .copyWith(color: c.ink),
-                      ),
-                      WordFitText(
-                        '1 pt = 1 MMK',
-                        style: cap,
-                        textAlign: TextAlign.end,
-                      ),
-                    ],
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        WordFitText(
+                          'Equivalent value',
+                          style: cap,
+                          textAlign: TextAlign.end,
+                        ),
+                        WordFitText(
+                          '${fmtPoints(s.equivalentMmk)} MMK',
+                          textAlign: TextAlign.end,
+                          style: SureText.caption1(SureTypography.medium)
+                              .copyWith(color: c.ink),
+                        ),
+                        WordFitText(
+                          '1 pt = 1 MMK',
+                          style: cap,
+                          textAlign: TextAlign.end,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -463,7 +467,7 @@ class _HistoryRow extends StatelessWidget {
               style: SureTypography.style(
                 size: 16,
                 weight: SureTypography.bold,
-                color: plus ? c.positive : c.critical,
+                color: _amountColor(context, plus: plus),
               ),
             ),
           ],
@@ -498,7 +502,7 @@ class _TxnBodyState extends ConsumerState<_TxnBody> {
         final d = snap.data;
         final amount = d?.amount ?? widget.entry.amount;
         final plus = amount >= 0;
-        final color = plus ? c.positive : c.critical;
+        final color = _amountColor(context, plus: plus);
         final rows = [
           PointDetailRowDto(
             label: 'Date',
@@ -816,13 +820,13 @@ class _PayInStoreState extends ConsumerState<_PayInStore> {
                         .copyWith(color: c.ink),
                   ),
                   Text(
-                    'For a ${fmtPoints(r.discountMmk)} MMK discount. Enter your password to approve.',
+                    'For a ${fmtPoints(r.discountMmk)} MMK discount. Enter your PIN to approve.',
                     style: SureText.caption1().copyWith(color: c.inkFaded),
                   ),
                   const SizedBox(height: 12),
                   SureTextField(
                     controller: _password,
-                    placeholder: 'Password',
+                    placeholder: 'PIN',
                     startIcon: LucideIcons.lock,
                     obscureText: true,
                     onSubmitted: (_) => _approve(),
@@ -845,4 +849,14 @@ class _PayInStoreState extends ConsumerState<_PayInStore> {
       ),
     );
   }
+}
+
+/// Signed point amounts. Light: the prototype's `positive` / `critical`.
+/// Dark: the brighter ink shades the prototype renders there; the base dark
+/// tones are fills and read at about 3:1 on the page.
+Color _amountColor(BuildContext context, {required bool plus}) {
+  final c = context.colors;
+  final dark = Theme.of(context).brightness == Brightness.dark;
+  if (plus) return dark ? c.positiveInk : c.positive;
+  return dark ? c.criticalInk : c.critical;
 }

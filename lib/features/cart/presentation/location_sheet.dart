@@ -27,8 +27,7 @@ part 'location_sheet.g.dart';
 class DeliveryAddress extends _$DeliveryAddress {
   @override
   AddressDto? build() {
-    ref.watch(currentMemberIdProvider);
-    Future.microtask(_restore);
+    if (!memberSignedOut(ref)) Future.microtask(_restore);
     return null;
   }
 

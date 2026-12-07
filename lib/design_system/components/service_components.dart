@@ -37,7 +37,7 @@ class _CardShell extends StatelessWidget {
       decoration: BoxDecoration(
         color: fill ?? c.raised,
         borderRadius: SureRadius.all(SureRadius.large),
-        border: border ? Border.all(color: c.borderFaded) : null,
+        border: border ? Border.all(color: c.boxBorderFaded) : null,
       ),
       child: child,
     );
@@ -172,7 +172,7 @@ class ServiceMenuList extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.raised,
         borderRadius: SureRadius.all(SureRadius.large),
-        border: Border.all(color: c.borderFaded),
+        border: Border.all(color: c.boxBorderFaded),
       ),
       clipBehavior: Clip.antiAlias,
       // `padding: 2px 14px` (rows carry the sides).
@@ -484,6 +484,7 @@ class MapBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Semantics(
       image: true,
       label: label == null ? 'Map' : 'Map: $label',
@@ -495,16 +496,21 @@ class MapBox extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              // The prototype's stripes are literal colours: light in dark too.
-              CustomPaint(painter: _StripePainter(_mapStripeA, _mapStripeB)),
+              // Prototype stripes in light. The prototype keeps them light in
+              // dark mode too; dark stripes read better there.
+              CustomPaint(
+                painter: dark
+                    ? _StripePainter(_mapStripeDarkA, _mapStripeDarkB)
+                    : _StripePainter(_mapStripeA, _mapStripeB),
+              ),
               Center(
                 child: Transform.translate(
                   offset: const Offset(0, -10),
-                  // Prototype: a solid dark-green pin.
+                  // Prototype: a solid dark-green pin (neon on dark stripes).
                   child: Icon(
                     Icons.location_on_rounded,
                     size: 36,
-                    color: SureBrand.darkGreen,
+                    color: dark ? SureBrand.neon : SureBrand.darkGreen,
                   ),
                 ),
               ),
@@ -548,6 +554,8 @@ class MapBox extends StatelessWidget {
 /// MapBox stripes: `rgb(230,237,243)` / `rgb(216,225,238)`.
 const _mapStripeA = Color(0xFFE6EDF3);
 const _mapStripeB = Color(0xFFD8E1EE);
+const _mapStripeDarkA = Color(0xFF1E232B);
+const _mapStripeDarkB = Color(0xFF262C36);
 
 class _StripePainter extends CustomPainter {
   _StripePainter(this.a, this.b);
@@ -563,9 +571,10 @@ class _StripePainter extends CustomPainter {
       ..strokeWidth = 12;
     const step = 24.0;
     for (var x = -size.height; x < size.width; x += step) {
+      // Prototype direction: top-left to bottom-right ("\\").
       canvas.drawLine(
-        Offset(x, size.height),
-        Offset(x + size.height, 0),
+        Offset(x, 0),
+        Offset(x + size.height, size.height),
         paint,
       );
     }

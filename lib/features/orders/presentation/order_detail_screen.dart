@@ -551,7 +551,7 @@ class _CourierCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.raised,
         borderRadius: SureRadius.all(SureRadius.large),
-        border: Border.all(color: c.borderFaded),
+        border: Border.all(color: c.boxBorderFaded),
       ),
       child: Row(
         children: [

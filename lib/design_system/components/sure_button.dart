@@ -146,6 +146,9 @@ class _SureButtonState extends State<SureButton> {
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
+          // It shrinks instead (prototype `style-active`); a row highlight
+          // would cover the fill.
+          highlightColor: Colors.transparent,
           onTap: enabled ? widget.onPressed : null,
           onHighlightChanged: (v) => setState(() => _pressed = v && enabled),
           child: ConstrainedBox(

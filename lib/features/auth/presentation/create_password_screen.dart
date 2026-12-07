@@ -18,7 +18,8 @@ import 'auth_providers.dart';
 import 'widgets/auth_scaffold.dart';
 
 /// Prototype "Create Password" (signup, and reset after Forgot password):
-/// two fields, live rule checklist, Create password (`POST auth/password`).
+/// two PIN fields, live rule checklist, Create PIN (`POST auth/password`).
+/// The member PIN is exactly 6 digits (shared with the iSure app).
 /// Signs the member in.
 class CreatePasswordScreen extends ConsumerStatefulWidget {
   const CreatePasswordScreen({super.key});
@@ -34,16 +35,15 @@ class _CreatePasswordScreenState extends ConsumerState<CreatePasswordScreen> {
   bool _loading = false;
   String? _error;
 
-  /// The API's rules for new passwords (prototype `pwdRules`); enforced by
-  /// the server too (`mobile.password_weak`).
+  /// The API's rule for a new PIN (`^\d{6}$`); enforced by the server too
+  /// (`mobile.password_weak`). The field only takes digits.
   static final _rules = <(String, bool Function(String))>[
-    ('At least 8 characters', (p) => p.length >= 8),
-    ('One number', (p) => RegExp(r'\d').hasMatch(p)),
-    ('One letter', (p) => RegExp('[A-Za-z]').hasMatch(p)),
+    ('6 digits, numbers only', SureTextField.isPin),
   ];
 
   bool get _valid =>
-      _rules.every((r) => r.$2(_password.text)) && _confirm.text.isNotEmpty;
+      _rules.every((r) => r.$2(_password.text)) &&
+      _confirm.text.length == SureTextField.pinLength;
 
   @override
   void dispose() {
@@ -57,7 +57,7 @@ class _CreatePasswordScreenState extends ConsumerState<CreatePasswordScreen> {
     if (!_valid || _loading || ticket == null) return;
     // Prototype checks the match on submit.
     if (_password.text != _confirm.text) {
-      setState(() => _error = "Passwords don't match");
+      setState(() => _error = "PINs don't match");
       return;
     }
     final reset = ref.read(signInFlowProvider).purpose == OtpPurpose.reset;
@@ -77,8 +77,8 @@ class _CreatePasswordScreenState extends ConsumerState<CreatePasswordScreen> {
       SureToast.show(
         context,
         reset
-            ? 'Password updated — log in with your phone and new password'
-            : 'Password created — next login is just phone + password, no OTP',
+            ? 'PIN updated — log in with your phone and new PIN'
+            : 'PIN created — next login is just phone + PIN, no OTP',
         icon: LucideIcons.shieldCheck,
         color: SureToastColor.positive,
       );
@@ -86,12 +86,10 @@ class _CreatePasswordScreenState extends ConsumerState<CreatePasswordScreen> {
     } on ApiException catch (e) {
       if (!mounted) return;
       switch (e.code) {
-        case 'mobile.password_weak':
-          setState(
-            () => _error = e.errors.isEmpty
-                ? e.userMessage
-                : e.errors.map((x) => x.message).join('\n'),
-          );
+        case 'mobile.password_weak' || 'mobile.password_mismatch':
+          // `detail` reads as a sentence ("Use a 6-digit PIN, numbers
+          // only."); the per-rule `errors[]` are short labels.
+          setState(() => _error = e.userMessage);
         case 'mobile.otp_ticket_invalid':
           // The ticket lasts 10 minutes: verify the number again.
           SureToast.show(
@@ -121,10 +119,10 @@ class _CreatePasswordScreenState extends ConsumerState<CreatePasswordScreen> {
         children: [
           PageHeader(
             subtitleMaxLines: 2,
-            title: reset ? 'Set a new password' : 'Create a password',
+            title: reset ? 'Set a new PIN' : 'Create a PIN',
             subtitle: reset
-                ? 'Number verified — choose a new password'
-                : 'Number verified — set a password to log in next time',
+                ? 'Number verified — choose a new 6-digit PIN'
+                : 'Number verified — set a 6-digit PIN to log in next time',
             onBack: () => context.go(AppRoutes.login),
           ),
           const SizedBox(height: 28),
@@ -132,31 +130,35 @@ class _CreatePasswordScreenState extends ConsumerState<CreatePasswordScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const FieldLabel('New password'),
+                const FieldLabel('New PIN'),
                 const SizedBox(height: 10),
                 SureTextField(
+                  large: true,
                   controller: _password,
                   autofocus: true,
                   enabled: !_loading,
                   obscureText: true,
+                  pin: true,
                   startIcon: LucideIcons.lock,
-                  placeholder: 'Enter a password',
-                  semanticLabel: 'New password',
+                  placeholder: 'Enter 6 digits',
+                  semanticLabel: 'New PIN',
                   autofillHints: const [AutofillHints.newPassword],
                   textInputAction: TextInputAction.next,
                   onChanged: (_) => setState(() => _error = null),
                 ),
                 const SizedBox(height: 16),
-                const FieldLabel('Confirm password'),
+                const FieldLabel('Confirm PIN'),
                 const SizedBox(height: 10),
                 SureTextField(
+                  large: true,
                   controller: _confirm,
                   enabled: !_loading,
                   obscureText: true,
+                  pin: true,
                   error: _error != null,
                   startIcon: LucideIcons.lock,
-                  placeholder: 'Re-enter the password',
-                  semanticLabel: 'Confirm password',
+                  placeholder: 'Re-enter the PIN',
+                  semanticLabel: 'Confirm PIN',
                   autofillHints: const [AutofillHints.newPassword],
                   textInputAction: TextInputAction.done,
                   onChanged: (_) => setState(() => _error = null),
@@ -178,7 +180,7 @@ class _CreatePasswordScreenState extends ConsumerState<CreatePasswordScreen> {
         ],
       ),
       bottom: SureButton(
-        label: reset ? 'Save password' : 'Create password',
+        label: reset ? 'Save PIN' : 'Create PIN',
         loading: _loading,
         onPressed: _valid ? _submit : null,
       ),

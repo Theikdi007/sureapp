@@ -74,7 +74,20 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
     final data = search.value;
     final deals = widget.initialQuery.category == 'on_sale';
 
-    final title = widget.brandName ?? (deals ? 'Flash Deals' : 'All Products');
+    const categoryLabels = {
+      'phone': 'Phones',
+      'watch': 'Watches',
+      'audio': 'Audio',
+      'speaker': 'Speakers',
+      'power': 'Power',
+      'case': 'Cases',
+      'laptop': 'Laptops',
+      'mount': 'Mounts',
+    };
+    final catTitle = categoryLabels[_query.category];
+    final title =
+        widget.brandName ??
+        (deals ? 'Flash Deals' : catTitle ?? 'All Products');
     final subtitle = widget.brandName != null
         ? 'Browse ${widget.brandName} products'
         : deals

@@ -1,0 +1,42 @@
+﻿ID,Module,Feature,Test Case (EN),Test Case (MY),Precondition (EN),Precondition (MY),Steps (EN),Steps (MY),Expected Result (EN),Expected Result (MY),Priority,Type,Status
+ORD-01,Orders,Order list,Orders tab and filters,Orders tab နှင့် Filter များ,Member has fulfilled and unfulfilled orders,ပြီးဆုံး/မပြီးဆုံးသေးသော Order များ ရှိ,"1. Open Orders tab
+2. Switch All / Unfulfilled / Fulfilled / Home Setup","1. Orders tab ဖွင့်ပါ
+2. All / Unfulfilled / Fulfilled / Home Setup ပြောင်းကြည့်ပါ",Default All; Unfulfilled shows only open orders; Fulfilled only delivered/collected,All က default ဖြစ်ရမည်၊ Unfulfilled တွင် မပြီးသေးသော၊ Fulfilled တွင် ပို့ပြီး/ယူပြီးသော order များသာ ပြရမည်,High,Positive,Not run
+ORD-02,Orders,Order list,Order card information,Order card အချက်အလက်,Member has orders,Order ရှိ,1. Look at an order card,1. Order card ကို ကြည့်ပါ,"Order number (APP-26-xxxx), date in Myanmar time (UTC+06:30), items, total (MMK from API) and status are correct",Order နံပါတ် (APP-26-xxxx)၊ မြန်မာစံတော်ချိန်ဖြင့် ရက်စွဲ၊ ပစ္စည်း၊ စုစုပေါင်း (MMK) နှင့် status မှန်ရမည်,Medium,Positive,Not run
+ORD-03,Orders,Order list,No orders,Order မရှိခြင်း,New member without orders,Order မရှိသေးသော member,1. Open Orders tab,1. Orders tab ဖွင့်ပါ,'No orders here' / 'Orders you place will show up in this list','No orders here' / 'Orders you place will show up in this list' ပြရမည်,Low,Edge,Not run
+ORD-04,Orders,Order list,Load more orders on scroll,Scroll လုပ်လျှင် Order များ ထပ်တက်ခြင်း,Member has many orders (more than one page),Order များစွာ ရှိ,1. Scroll to the bottom,1. အောက်ဆုံးထိ Scroll လုပ်ပါ,Next page loads; no duplicates; stops at last page,နောက်စာမျက်နှာ တက်ရမည်၊ ထပ်နေခြင်း မရှိရ၊ နောက်ဆုံးတွင် ရပ်ရမည်,Low,Edge,Not run
+ORD-05,Orders,Order list,New order appears after checkout,Order တင်ပြီးနောက် စာရင်းတွင် ပေါ်ခြင်း,Place an order (COD / pay at pickup),Order တစ်ခု တင်ပါ (COD / Pay at pickup),"1. Tap Track order on confirmation
+2. Open Orders > Unfulfilled","1. Confirmation တွင် Track order နှိပ်ပါ
+2. Orders > Unfulfilled ဖွင့်ပါ",New order is at the top with same number and total as confirmation,Order အသစ်သည် အပေါ်ဆုံးတွင် confirmation အတိုင်း နံပါတ်နှင့် စုစုပေါင်း ပြရမည်,High,Positive,Not run
+ORD-06,Orders,Order detail,Order detail content (delivery),Order အသေးစိတ် (Delivery),A delivery order exists,Delivery order ရှိ,1. Tap the order,1. Order ကို နှိပ်ပါ,"Shows status steps, items 'Qty N · price each', Deliver to, Payment method, Payment status, totals exactly as API (no app math)",Status အဆင့်များ၊ 'Qty N · price each'၊ Deliver to၊ Payment method၊ Payment status နှင့် စုစုပေါင်းများ API အတိုင်း ပြရမည်,High,Positive,Not run
+ORD-07,Orders,Order detail,Order detail (pick up),Order အသေးစိတ် (ဆိုင်တွင် လာယူ),A pay-at-pickup order,Pay at pickup order,1. Open the order,1. Order ကို ဖွင့်ပါ,Shows 'Pick up at' store and Confirmation number,'Pick up at' ဆိုင်နှင့် Confirmation number ပြရမည်,Medium,Positive,Not run
+ORD-08,Orders,Tracking,Track order,Order ခြေရာခံခြင်း,Unfulfilled delivery order,မပြီးသေးသော Delivery order,1. Open order > Track Order,1. Order > Track Order နှိပ်ပါ,Tracking steps and 'Estimated arrival' show; no live map,Tracking အဆင့်များ နှင့် 'Estimated arrival' ပြရမည်၊ Live map မပါရ,High,Positive,Not run
+ORD-09,Orders,Tracking,Call / Text courier,Courier ကို ဖုန်းခေါ် / စာပို့ခြင်း,Order is out for delivery,Order ပို့ဆောင်နေဆဲ,"1. Tap Call
+2. Tap Text","1. Call နှိပ်ပါ
+2. Text နှိပ်ပါ",Phone dialer / SMS app opens with courier number; buttons hidden when not out for delivery,Courier နံပါတ်ဖြင့် Dialer / SMS app ပွင့်ရမည်၊ ပို့ဆောင်နေခြင်း မဟုတ်လျှင် ခလုတ် မပြရ,Medium,Positive,Not run
+ORD-10,Orders,Feedback,Give feedback on a delivered order,ပို့ပြီးသော Order အတွက် Feedback ပေးခြင်း,Delivered / collected order not yet rated,ပို့ပြီး/ယူပြီး၊ Rating မပေးရသေးသော Order,"1. Open order > Give Feedback
+2. Pick 1–5 stars, write a comment
+3. Tap Submit feedback","1. Order > Give Feedback နှိပ်ပါ
+2. ကြယ် ၁–၅ ရွေး၊ မှတ်ချက်ရေးပါ
+3. Submit feedback နှိပ်ပါ",Success; Give Feedback disappears (rated once); review shows on the product,အောင်မြင်ရမည်၊ Give Feedback ပျောက်ရမည် (တစ်ကြိမ်သာ)၊ Product တွင် review ပေါ်ရမည်,High,Positive,Not run
+ORD-11,Orders,Feedback,Feedback not available for unfulfilled order,မပြီးသေးသော Order တွင် Feedback မပေးနိုင်ခြင်း,Unfulfilled order,မပြီးသေးသော Order,1. Open the order,1. Order ကို ဖွင့်ပါ,Give Feedback button is not shown,Give Feedback ခလုတ် မပြရ,Medium,Negative,Not run
+ORD-12,Orders,Feedback,Feedback without stars / too long,ကြယ်မရွေးဘဲ / စာရှည်လွန်းသော Feedback,Feedback form open,Feedback form ဖွင့်ထား,"1. Submit with no stars
+2. Enter more than 1,000 characters and submit","1. ကြယ်မရွေးဘဲ Submit လုပ်ပါ
+2. စာလုံး ၁,၀၀၀ ကျော် ရေးပြီး Submit လုပ်ပါ","Submit disabled or error 'Choose 1 to 5 stars. Reviews can be up to 1,000 characters.'","Submit နှိပ်မရ (သို့) 'Choose 1 to 5 stars. Reviews can be up to 1,000 characters.' ပြရမည်",Medium,Negative,Not run
+ORD-13,Orders,Home Setup,Home Setup visits list,Home Setup visit စာရင်း,Member booked a home setup visit,Home setup visit ချိန်းထား,1. Orders > Home Setup,1. Orders > Home Setup နှိပ်ပါ,"Visit card shows Order #, When, Address; 'View order' opens the order; empty state 'No home setup visits'",Order #၊ When၊ Address ပြရမည်၊ 'View order' ဖြင့် order ဖွင့်နိုင်ရမည်၊ မရှိလျှင် 'No home setup visits' ပြရမည်,Medium,Positive,Not run
+ORD-14,Orders,Home Setup,Cancel a home setup visit,Home setup visit ပယ်ဖျက်ခြင်း,Visit more than 12 hours away,Visit အချိန်မှ ၁၂ နာရီထက်ပို ကျန်,"1. Tap Cancel visit
+2. Tap Keep visit (dialog closes)
+3. Tap Cancel visit again and confirm","1. Cancel visit နှိပ်ပါ
+2. Keep visit နှိပ်ပါ (dialog ပိတ်)
+3. Cancel visit ထပ်နှိပ်ပြီး အတည်ပြုပါ",'Cancel this visit?' dialog; Keep visit does nothing; confirm shows 'Home visit cancelled','Cancel this visit?' ပေါ်ရမည်၊ Keep visit ဆိုလျှင် မပြောင်းရ၊ အတည်ပြုလျှင် 'Home visit cancelled' ပြရမည်,Medium,Positive,Not run
+ORD-15,Orders,Home Setup,Cancel visit within 12 hours,၁၂ နာရီအတွင်း Visit ပယ်ဖျက်ခြင်း,Visit less than 12 hours away,Visit အချိန်မှ ၁၂ နာရီအောက် ကျန်,1. Try to cancel the visit,1. Visit ကို ပယ်ဖျက်ကြည့်ပါ,Not allowed: 'This visit can't be changed any more. Call the store to rearrange it.','This visit can't be changed any more. Call the store to rearrange it.' ပြပြီး ပယ်ဖျက်မရရ,Medium,Negative,Not run
+ORD-16,Orders,Notifications,Order notification opens order detail,Order notification နှိပ်လျှင် Order detail ပွင့်ခြင်း,Order status changed,Order status ပြောင်းသွား,1. Tap the order notification (push or Notifications list),1. Order notification ကို နှိပ်ပါ,Correct order detail opens with updated status,Status အသစ်ဖြင့် သက်ဆိုင်ရာ Order detail ပွင့်ရမည်,Medium,Positive,Not run
+ORD-17,Orders,Order detail,Order not on this account,ဤအကောင့်၏ Order မဟုတ်ခြင်း,Link to another member's order number,အခြား member ၏ Order နံပါတ် link,1. Open the link,1. Link ကို ဖွင့်ပါ,'We couldn't find that order on your account.','We couldn't find that order on your account.' ပြရမည်,Low,Negative,Not run
+ORD-18,Orders,Layout,Tablet / foldable two-pane,Tablet / Foldable တွင် Two-pane ပြခြင်း,Tablet or unfolded foldable (width ≥ 600),Tablet သို့မဟုတ် ဖြန့်ထားသော foldable,"1. Open Orders tab
+2. Select an order
+3. Rotate device","1. Orders tab ဖွင့်ပါ
+2. Order ရွေးပါ
+3. စက်ကို လှည့်ပါ","List left, detail right ('Select an order' before choosing); nothing placed across the hinge",ဘယ်ဘက်တွင် စာရင်း၊ ညာဘက်တွင် အသေးစိတ် ('Select an order') ပြရမည်၊ hinge ပေါ်တွင် content မထားရ,Low,UI,Not run
+ORD-19,Orders,Error handling,Orders with no internet,အင်တာနက်မရှိဘဲ Orders ဖွင့်ခြင်း,Airplane mode on,Airplane mode ဖွင့်ထား,"1. Open Orders tab
+2. Turn network on, tap Try again","1. Orders tab ဖွင့်ပါ
+2. Network ပြန်ဖွင့်ပြီး Try again နှိပ်ပါ",Error with Try again; list loads after retry; no crash,Try again ပါသော error ပြရမည်၊ ပြန်ကြိုးစားလျှင် စာရင်းတက်ရမည်,Medium,Negative,Not run

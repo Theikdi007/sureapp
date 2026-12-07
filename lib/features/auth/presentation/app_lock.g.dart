@@ -91,7 +91,7 @@ final class AppLockProvider extends $NotifierProvider<AppLock, AppLockState> {
   }
 }
 
-String _$appLockHash() => r'ea1bbef4d50f5af856542419d3962139181da279';
+String _$appLockHash() => r'7c7f686af9334a6b4f216fcb40605bcdede5fe53';
 
 /// App Lock (prototype "App Lock"): Face ID / fingerprint before the app
 /// shows, at launch and after [relockAfter] in the background. Per device;

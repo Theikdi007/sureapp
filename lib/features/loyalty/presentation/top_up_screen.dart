@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../auth/presentation/pin_confirm.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/interceptors.dart';
 import '../../../core/utils/myanmar_time.dart';
@@ -76,7 +77,17 @@ class _TopUpScreenState extends ConsumerState<TopUpScreen> {
 
   Future<void> _redeem() async {
     final code = _checked?.code;
-    if (code == null) return;
+    if (code == null || _busy) return;
+    final t = _checked!;
+    final ok = await confirmWithPin(
+      context,
+      title: 'Confirm with your PIN',
+      message:
+          'Add ${fmtPoints(t.points)} points from code $code to your '
+          'balance.',
+      confirmLabel: 'Top up',
+    );
+    if (!ok || !mounted) return;
     _key ??= IdempotencyKey.generate();
     setState(() => _busy = true);
     try {

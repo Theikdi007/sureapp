@@ -10,7 +10,11 @@ class AuthTokens {
 /// Keeps the token pair in the Keychain / Android Keystore.
 class TokenStorage {
   TokenStorage([FlutterSecureStorage? storage])
-    : _storage = storage ?? const FlutterSecureStorage();
+    : _storage =
+          storage ??
+          const FlutterSecureStorage(
+            aOptions: AndroidOptions(resetOnError: true),
+          );
 
   final FlutterSecureStorage _storage;
 
